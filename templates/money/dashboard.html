@@ -3,7 +3,7 @@
 {% block content %}
 <div class="page-heading">
   <div><p class="eyebrow">Dashboard</p><h1>Hi {{ user.username }}, here is your money.</h1></div>
-  <a class="button" href="{% url 'money:budget_create' %}">Add monthly snapshot</a>
+  <div class="actions"><a class="button secondary" href="{% url 'goals:list' %}">Test a goal</a><a class="button" href="{% url 'money:budget_create' %}">Add monthly snapshot</a></div>
 </div>
 {% if latest_budget %}
   <section class="card-grid">

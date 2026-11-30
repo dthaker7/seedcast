@@ -1,9 +1,12 @@
+import json
+
+from django.conf import settings
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
 
-from .models import Forecast, MarketAsset
+from .models import Forecast, MarketAsset, PriceBar
 
 DISCLAIMER = "Educational paper-money simulation only. Not investment advice."
 
@@ -34,20 +37,54 @@ def explorer(request):
             "asset_type": asset_type,
             "asset_types": MarketAsset.AssetType.choices,
             "disclaimer": DISCLAIMER,
+            "price_count": PriceBar.objects.count(),
+            "forecast_count": Forecast.objects.filter(expected_return__isnull=False).count(),
         },
     )
+
+
+def _price_chart(prices):
+    chronological = list(reversed(list(prices)))
+    if len(chronological) < 2:
+        return None
+    values = [float(bar.close) for bar in chronological]
+    low, high = min(values), max(values)
+    spread = high - low or 1
+    points = []
+    for index, value in enumerate(values):
+        x = index / (len(values) - 1) * 100
+        y = 92 - (value - low) / spread * 84
+        points.append(f"{x:.2f},{y:.2f}")
+    return {
+        "points": " ".join(points),
+        "low": low,
+        "high": high,
+        "start": chronological[0].date,
+        "end": chronological[-1].date,
+    }
+
+
+def _evaluation_result():
+    path = settings.BASE_DIR / "artifacts" / "ai_feasibility_results.json"
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
 
 
 @require_GET
 def asset_detail(request, ticker):
     asset = get_object_or_404(MarketAsset, ticker=ticker.upper(), is_active=True)
+    prices = list(asset.prices.all()[:90])
     return render(
         request,
         "markets/asset_detail.html",
         {
             "asset": asset,
             "forecast": asset.latest_forecast,
-            "prices": asset.prices.all()[:30],
+            "prices": prices[:30],
+            "price_chart": _price_chart(prices),
+            "evaluation": _evaluation_result() if asset.ticker == "AAPL" else None,
             "disclaimer": DISCLAIMER,
         },
     )

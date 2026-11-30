@@ -5,6 +5,7 @@ from io import StringIO
 from pathlib import Path
 
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.db import IntegrityError
 from django.test import TestCase
 from django.urls import reverse
@@ -99,7 +100,9 @@ class CastExplorerViewTests(TestCase):
             as_of_date=date(2026, 11, 12),
             expected_return=Decimal("0.01"),
         )
-        with self.assertNumQueries(3):
+        # Two summary counts plus assets and two prefetches: constant query count,
+        # regardless of the number of assets rendered.
+        with self.assertNumQueries(5):
             response = self.client.get(reverse("markets:explorer"))
         self.assertEqual(response.status_code, 200)
 
@@ -136,6 +139,19 @@ class CastExplorerViewTests(TestCase):
         self.assertContains(response, "1.3%")
         self.assertContains(response, "-3.0% to 5.0%")
         self.assertContains(response, "60%")
+
+    def test_aapl_detail_shows_price_chart_and_model_report_card(self):
+        PriceBar.objects.create(
+            asset=self.aapl, date=date(2026, 11, 11), close=Decimal("100.00")
+        )
+        PriceBar.objects.create(
+            asset=self.aapl, date=date(2026, 11, 12), close=Decimal("102.00")
+        )
+        response = self.client.get(reverse("markets:asset_detail", args=["AAPL"]))
+        self.assertContains(response, "Recent adjusted close")
+        self.assertContains(response, "price-chart")
+        self.assertContains(response, "Model report card")
+        self.assertContains(response, "Held-out performance")
 
     def test_unknown_ticker_detail_returns_404(self):
         response = self.client.get(reverse("markets:asset_detail", args=["NOPE"]))
@@ -250,3 +266,25 @@ class LoadDemoMarketDataCommandTests(TestCase):
         call_command("load_demo_market_data", stdout=StringIO())
         self.assertEqual(PriceBar.objects.filter(asset__ticker="AAPL").count(), 506)
         self.assertEqual(Forecast.objects.filter(asset__ticker="AAPL").count(), 1)
+
+
+class TrainForecastCommandTests(TestCase):
+    def test_trains_from_cached_price_records(self):
+        call_command("load_demo_market_data", stdout=StringIO())
+        out = StringIO()
+        call_command("train_forecast", "aapl", stdout=out)
+        forecast = Forecast.objects.get(model_version="gbr-v1-frozen-aapl-aapl")
+        self.assertEqual(forecast.asset.ticker, "AAPL")
+        self.assertTrue(forecast.is_computed)
+        self.assertIn("Forecast created for AAPL", out.getvalue())
+
+    def test_requires_enough_complete_history(self):
+        asset = make_asset()
+        PriceBar.objects.create(
+            asset=asset,
+            date=date(2026, 11, 12),
+            close=Decimal("601.25"),
+            volume=100,
+        )
+        with self.assertRaisesMessage(CommandError, "at least 171 are required"):
+            call_command("train_forecast", "SPY")

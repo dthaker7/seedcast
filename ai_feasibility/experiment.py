@@ -167,6 +167,16 @@ def predict_latest_return(dataset_path: Path) -> ForecastPrediction:
     probability; this limitation is surfaced in the documentation and UI.
     """
     market_data = load_frozen_market_data(dataset_path)
+    return predict_latest_from_market_data(market_data)
+
+
+def predict_latest_from_market_data(market_data: pd.DataFrame) -> ForecastPrediction:
+    """Train and infer from a validated Date/adjusted_close/volume frame."""
+    required = {"Date", "adjusted_close", "volume"}
+    missing = required.difference(market_data.columns)
+    if missing:
+        raise ValueError(f"Market data is missing columns: {sorted(missing)}")
+    market_data = market_data.sort_values("Date").reset_index(drop=True)
     supervised = build_supervised_dataset(market_data)
     inference = latest_feature_row(market_data)
     x_train = supervised.loc[:, FEATURE_COLUMNS]

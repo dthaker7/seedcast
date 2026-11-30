@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Goal Simulator | Seedcast{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">Goal Simulator</p><h1>Test a savings scenario</h1><p class="lede">Use your own assumptions to see whether a contribution plan reaches a target. This calculator is not a market forecast.</p></div>
+</div>
+<div class="split-layout">
+  <section class="form-card">
+    <h2>New scenario</h2>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="button" type="submit">Save and calculate</button>
+    </form>
+  </section>
+  <section>
+    <h2>Saved scenarios</h2>
+    {% if goals %}
+      <div class="stack-list">
+      {% for goal in goals %}
+        <a class="list-card" href="{% url 'goals:detail' goal.pk %}">
+          <span><strong>{{ goal.name }}</strong><small>${{ goal.current_savings }} saved · ${{ goal.monthly_contribution }}/month</small></span>
+          <span class="status-chip {% if goal.is_on_track %}success{% else %}warning{% endif %}">{% if goal.is_on_track %}On track{% else %}Gap remains{% endif %}</span>
+        </a>
+      {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state"><h2>No saved goals yet</h2><p>Create a scenario to see its projected result.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

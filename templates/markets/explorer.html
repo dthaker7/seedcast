@@ -3,8 +3,16 @@
 {% block title %}Cast Explorer | Seedcast{% endblock %}
 {% block content %}
 <div class="page-heading">
-  <div><p class="eyebrow">Cast Explorer</p><h1>Explore assets and saved forecasts</h1></div>
+  <div><p class="eyebrow">Cast Explorer</p><h1>Explore assets and saved forecasts</h1><p class="lede">Search a curated educational universe. Prices and forecasts are cached, dated, and never generated during a page request.</p></div>
 </div>
+<section class="card-grid">
+  <article class="card"><h2>Curated assets</h2><p class="metric">{{ assets|length }}</p></article>
+  <article class="card"><h2>Cached price rows</h2><p class="metric">{{ price_count }}</p></article>
+  <article class="card"><h2>Saved forecasts</h2><p class="metric">{{ forecast_count }}</p></article>
+</section>
+{% if not price_count %}
+  <p class="message">Demo assets are loaded, but prices and forecasts are not. Locally, run <code>python manage.py load_demo_market_data</code>.</p>
+{% endif %}
 <form method="get" class="filter-bar" role="search">
   <label for="q">Search</label>
   <input id="q" type="search" name="q" value="{{ query }}" placeholder="Ticker or name, e.g. SPY">

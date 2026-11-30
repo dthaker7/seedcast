@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "money",
     "markets",
+    "goals",
 ]
 
 MIDDLEWARE = [

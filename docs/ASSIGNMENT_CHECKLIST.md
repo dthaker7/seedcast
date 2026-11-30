@@ -31,32 +31,32 @@ Status values:
 | Requirement | Status | Owner | Definition of done |
 | --- | --- | --- | --- |
 | Name, problem, target users, value, features | Complete | Parul | Scope document remains consistent with the product |
-| At least three meaningful features | In progress | All | Money, markets, and goals/copilot workflows work end to end |
-| Clear navigation and consistent design | In progress | Dhruv | Shared base template; five-item navigation; responsive review |
-| Functional forms and user feedback | In progress | Parul | Validation, errors, success messages, empty states. Money forms done and tested (`ProfileValidationTests`, `BudgetValidationTests`); remaining feature forms pending |
-| Complete end-to-end workflow | In progress | All | Signup through plan, forecast exploration, and goal/copilot explanation |
+| At least three meaningful features | Complete | All | Money/Seed Split, Cast Explorer/model report card, and Goal Simulator work end to end |
+| Clear navigation and consistent design | Complete for current app | Dhruv | Shared responsive layout and navigation across money, markets, and goals |
+| Functional forms and user feedback | Complete for current app | All | Money and goal forms validate input; success, error, missing-data, and empty states are tested |
+| Complete end-to-end workflow | Complete for current app | All | Signup to saved plan; cached data to saved forecast/UI/API; saved goal to projected result |
 | Product differentiation | Complete | Parul | Money-first flow and uncertainty/report-card explanation in scope/README |
 
 ## Part 2: Django application development
 
 | Requirement | Status | Owner | Definition of done |
 | --- | --- | --- | --- |
-| Meaningful models, relationships, migrations, CRUD | In progress | All | Each feature app owns models and migrations; create/read/update/delete where relevant |
-| Views, templates, inheritance, URLs | In progress | All | Every feature slice includes routes and reusable templates |
-| Forms, validation, processing, errors | In progress | All | Profile, budget, allocation, goal, and copilot inputs tested |
+| Meaningful models, relationships, migrations, CRUD | Complete for current app | All | Money, markets, and goal models include relationships and migrations; goal scenarios support full CRUD |
+| Views, templates, inheritance, URLs | Complete for current app | All | Every implemented product area has named routes, inherited templates, and tested views |
+| Forms, validation, processing, errors | Complete for current app | All | Profile, budget, and goal inputs are validated and tested |
 | Authentication, protected routes, user isolation | Complete | Parul | `money/tests.py` `UserIsolationTests`: other users' snapshots hidden, posted profile ids ignored, profile edits scoped to the signed-in user, anonymous users redirected to login |
-| Meaningful JSON/external API | Complete for first draft | Suriyavardhan | Asset and forecast JSON endpoints, including unavailable/stale states and 404 handling |
-| Data-oriented feature | Complete for first draft | Suriyavardhan | Cast Explorer search, asset-type filtering, detail pages, and cached price display |
+| Meaningful JSON/external API | Complete | Suriyavardhan | Asset and forecast JSON endpoints include unavailable/stale states and 404 handling |
+| Data-oriented feature | Complete | Suriyavardhan | Search, filtering, cached price chart, detail view, and model report card |
 
 ## Part 3: AI integration
 
 | Requirement | Status | Owner | Definition of done |
 | --- | --- | --- | --- |
-| Meaningful AI feature inside Django | Planned | Dhruv | Saved forecast consumed by Cast Explorer/Stock Detail |
-| Model-selection rationale | In progress | Dhruv | Compare selected approach with at least one feasible alternative |
-| Full input-to-output workflow | In progress | Dhruv | Code and documentation trace preprocessing through database/UI |
-| Integration depth | Planned | Dhruv and Suriyavardhan | AI uses cached market/application data, not a disconnected demo |
-| Reliability and graceful failure | Planned | Dhruv | Tests for missing/stale data, model errors, and unavailable output |
+| Meaningful AI feature inside Django | Complete | Dhruv | Offline model command saves Forecast records consumed by the detail page and JSON API |
+| Model-selection rationale | Complete | Dhruv | `README_AI.md` compares gradient boosting with neural and hosted-LLM alternatives |
+| Full input-to-output workflow | Complete | Dhruv | Cached CSV/PriceBar to features, model, validation, database, UI and API |
+| Integration depth | Complete | Dhruv and Suriyavardhan | AI uses cached market data and persists results through Django models |
+| Reliability and graceful failure | Complete for current app | Dhruv | Missing, stale, insufficient, invalid and unavailable paths are explicit and tested |
 | Grounded LLM behavior | Planned | Suriyavardhan | Structured computed context; refusal for unavailable data/stock picks |
 
 ## Part 4: evaluation, testing, and improvement
@@ -67,7 +67,7 @@ Status values:
 | Five realistic tests | Planned | Suriyavardhan | Complete every field in `docs/EVALUATION_PLAN.md` using actual runs |
 | Two genuine failure cases | Planned | All | Document cause, impact, and improvement for observed failures |
 | One measured improvement | Planned | All | Before -> modification -> after evidence without fabricated results |
-| Automated application tests | Complete for first draft | All | 50 money, markets, and AI tests pass on merged `main` and CI |
+| Automated application tests | Complete for current app | All | 64 money, markets, goals, and AI tests pass locally; CI required before merge |
 
 ## Part 5: deployment and production readiness
 
@@ -83,9 +83,9 @@ Status values:
 
 | Requirement | Status | Owner | Definition of done |
 | --- | --- | --- | --- |
-| Code, migrations, AI code, requirements, gitignore, README | Complete for first draft | All | Merged implementation and pinned dependencies are present on `main` |
+| Code, migrations, AI code, requirements, gitignore, README | Complete for current app | All | Implementation, migrations, pinned dependencies and reproducible commands are present |
 | Complete README setup instructions | Complete for prototype | Shared | A clean clone can install, migrate, test, and run |
-| AI documentation | Complete for first draft | Dhruv | `README_AI.md` records the model, preprocessing, workflow, actual results, limitations, and safety boundaries |
+| AI documentation | Complete | Dhruv | `README_AI.md` records model choice, preprocessing, Django workflow, actual results, limitations, and safety boundaries |
 | Readable, separated, non-duplicated code | In progress | All | Pull-request review and CI required before merge |
 | No exposed credentials or model weights | Complete for current repository | All | `.gitignore`; secret review before every merge |
 

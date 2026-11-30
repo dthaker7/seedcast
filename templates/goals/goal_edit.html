@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ goal.name }} | Seedcast{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Goal Simulator</p><h1>Edit {{ goal.name }}</h1></div></div>
+<section class="form-card">
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="actions"><button class="button" type="submit">Save changes</button><a class="button secondary" href="{% url 'goals:detail' goal.pk %}">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

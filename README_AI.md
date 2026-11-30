@@ -17,6 +17,10 @@ The first-draft experiment intentionally tests the smallest technically relevant
 - Model: scikit-learn `GradientBoostingRegressor` with fixed hyperparameters and `random_state=42`.
 - Metrics: mean absolute error (MAE), root mean squared error (RMSE), directional accuracy, and model R-squared.
 
+### Model-selection rationale
+
+Gradient boosting fits this stage because the input is a small tabular feature set, the model captures nonlinear relationships, trains quickly on CPU, and produces deterministic results with a fixed seed. A neural sequence model would add data and tuning requirements that the two-year sample cannot support. A hosted language model is not appropriate because this task predicts a numeric return from structured market history. The training-mean baseline remains mandatory so added complexity must demonstrate measurable value.
+
 Run from the repository root:
 
 ```powershell
@@ -58,6 +62,15 @@ python manage.py load_demo_market_data
 ```
 
 The command loads the curated asset fixture, stores the 506 frozen AAPL price rows, trains the point and quantile gradient-boosting models, and saves the latest forecast through the Markets app's `Forecast` model. It is idempotent and safe to rerun. The latest frozen observation is February 16, 2017, so the UI correctly labels the forecast stale rather than presenting it as current market advice.
+
+For another curated asset with an appropriately licensed cached CSV:
+
+```powershell
+python manage.py import_prices data/prices.csv --source <source-name>
+python manage.py train_forecast <TICKER>
+```
+
+Training requires at least 171 complete price-and-volume rows, which leaves at least 100 usable labeled observations after feature warm-up and the 21-day target. Invalid or insufficient data fails with an explicit command error and does not create a forecast.
 
 ## Copilot plan
 

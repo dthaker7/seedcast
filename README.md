@@ -4,17 +4,19 @@ Seedcast is an educational Django web application for beginners who have a small
 
 Seedcast uses paper-money simulations only. It does not provide investment advice.
 
-## First-draft prototype
+## Current application
 
-The current prototype provides a complete database-backed workflow:
+Seedcast now provides three connected product areas:
 
 1. A user creates an account.
 2. The user saves emergency-fund and risk-comfort information.
 3. The user submits a monthly income and expense snapshot.
 4. Django stores related `FinancialProfile` and `MonthlyBudget` records.
 5. The dashboard displays the computed monthly surplus and recent snapshots.
+6. The user can save a Goal Simulator scenario and see its projected value and gap.
+7. Cast Explorer displays cached market history, a saved model forecast, and measured performance against a baseline.
 
-This meets the first-draft foundation requirement with authentication, protected routes, two meaningful related models, forms, validation, views, reusable templates, migrations, and a visible database result.
+The application includes authentication, protected user records, related Django models, validated forms, reusable templates, internal JSON APIs, cached market data, and an offline scikit-learn pipeline that writes a real forecast to Django.
 
 ## Money workflow rules (Parul)
 
@@ -30,13 +32,14 @@ cd seedcast
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-Copy-Item .env.example .env
 python manage.py migrate
 python manage.py load_demo_market_data
 python manage.py runserver
 ```
 
-Open `http://127.0.0.1:8000/`, create an account, add a monthly snapshot, and visit `/markets/`. The demo command loads 506 frozen AAPL prices, trains the model offline, and saves one real forecast for the Cast Explorer.
+Open `http://127.0.0.1:8000/`, create an account, add a monthly snapshot, save a goal scenario, and visit `/markets/`. The demo command loads 506 frozen AAPL prices, trains the model offline, and saves one real forecast for the Cast Explorer.
+
+Optional environment variables are documented in `.env.example`. Set them in the operating-system environment; the project does not automatically load a local `.env` file. Never commit credentials.
 
 Run checks and tests:
 
@@ -66,11 +69,16 @@ The `markets` app owns curated assets, cached prices and saved forecasts.
 | Models | `markets/models.py` | `MarketAsset` 1-to-many `PriceBar` and `Forecast`. `Forecast` follows the TEAM_SETUP.md contract; returns are decimals (0.01 = 1%) and `null` means not computed. |
 | Demo data | `python manage.py load_demo_market_data` | Loads 10 curated assets, 506 frozen AAPL prices, runs the real model, and saves one forecast. Safe to rerun. |
 | Cached prices | `python manage.py import_prices <file.csv> --source <name>` | CSV header `ticker,date,close[,volume]`. Runs offline, skips unknown tickers and bad rows. |
+| Train from cache | `python manage.py train_forecast <TICKER>` | Requires at least 171 cached rows with volume; trains offline and saves the latest model result. |
 | Cast Explorer | `/markets/` | Search by ticker/name (`?q=`), filter by type (`?type=etf` or `stock`), empty states. |
 | Asset detail | `/markets/<TICKER>/` | Latest forecast with P10 to P90 range and freshness, or a clear "not computed" state; recent prices. |
 | JSON API | `/markets/api/assets/` and `/markets/api/forecasts/<TICKER>/` | GET only. Unknown ticker returns 404. A ticker with no forecast returns nulls and `"status": "unavailable"`; forecasts older than 7 days return `"status": "stale"`. |
 
 **Integration with Dhruv's model:** `load_demo_market_data` writes a real `Forecast` row (`asset`, `as_of_date`, `horizon_trading_days`, `expected_return`, `p10_return`, `p90_return`, `probability_positive`, `model_version`, `data_source`). Normal web requests only read saved results and never train a model while the user waits.
+
+## Goal Simulator
+
+Authenticated users can save contribution scenarios at `/goals/`. Each scenario stores a target, starting savings, monthly contribution, time horizon, and user-supplied annual return assumption. Seedcast displays the projected value and gap while clearly distinguishing the assumption from the market model. Goal records are scoped to their owner and covered by automated isolation tests.
 
 ## Git workflow
 
