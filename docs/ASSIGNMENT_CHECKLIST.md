@@ -57,7 +57,7 @@ Status values:
 | Full input-to-output workflow | Complete | Dhruv | Cached CSV/PriceBar to features, model, validation, database, UI and API |
 | Integration depth | Complete | Dhruv and Suriyavardhan | AI uses cached market data and persists results through Django models |
 | Reliability and graceful failure | Complete for current app | Dhruv | Missing, stale, insufficient, invalid and unavailable paths are explicit and tested |
-| Grounded LLM behavior | Planned | Suriyavardhan | Structured computed context; refusal for unavailable data/stock picks |
+| Grounded explanation behavior | Complete | Suriyavardhan | Deterministic Plan Guide uses saved structured context, cites values used, handles missing data, and refuses stock picks |
 
 ## Part 4: evaluation, testing, and improvement
 
@@ -67,7 +67,7 @@ Status values:
 | Five realistic tests | Planned | Suriyavardhan | Complete every field in `docs/EVALUATION_PLAN.md` using actual runs |
 | Two genuine failure cases | Planned | All | Document cause, impact, and improvement for observed failures |
 | One measured improvement | Planned | All | Before -> modification -> after evidence without fabricated results |
-| Automated application tests | Complete for current app | All | 64 money, markets, goals, and AI tests pass locally; CI required before merge |
+| Automated application tests | Complete for current app | All | 74 money, markets, goals, guide, and AI tests pass locally; CI required before merge |
 
 ## Part 5: deployment and production readiness
 

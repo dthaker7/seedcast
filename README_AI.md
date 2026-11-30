@@ -72,9 +72,9 @@ python manage.py train_forecast <TICKER>
 
 Training requires at least 171 complete price-and-volume rows, which leaves at least 100 usable labeled observations after feature warm-up and the 21-day target. Invalid or insufficient data fails with an explicit command error and does not create a forecast.
 
-## Copilot plan
+## Grounded explanation workflow
 
-The later copilot will receive only structured values that Seedcast already computed, such as surplus, risk comfort, allocation amounts, goal probability, and forecast ranges. It will explain those values and refuse requests that require unavailable data or personalized stock-picking advice.
+The implemented Plan Guide receives only structured values Seedcast already computed, including the latest surplus, allocation buckets, goal projection, and saved forecast range. It identifies the saved records or rules used, refuses personalized stock-picking requests, and reports unavailable data without filling in a value. The current deterministic response layer makes grounding and refusal behavior reproducible; a future hosted language model may rephrase these facts but must not calculate or replace them.
 
 ## Reliability and safety
 

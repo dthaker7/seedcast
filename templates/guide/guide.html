@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Plan Guide | Seedcast{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Grounded Plan Guide</p><h1>Ask about your saved Seedcast results</h1><p class="lede">The guide explains stored values and transparent rules. It does not invent missing numbers or provide stock picks.</p></div></div>
+<div class="split-layout guide-layout">
+  <section class="form-card">
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="button" type="submit">Explain my result</button>
+    </form>
+    <div class="suggestions"><p class="helptext">Try asking:</p><ul><li>What is my latest surplus?</li><li>How was my Seed Split calculated?</li><li>Am I on track for my goal?</li><li>Explain the saved AAPL forecast.</li></ul></div>
+  </section>
+  <section>
+    {% if answer %}
+      <article class="answer-card {% if answer.refused %}refusal{% endif %}">
+        <p class="eyebrow">Seedcast response</p><h2>{{ answer.title }}</h2><p>{{ answer.text }}</p>
+        <h3>Values used</h3><ul>{% for source in answer.sources %}<li>{{ source }}</li>{% endfor %}</ul>
+      </article>
+    {% else %}
+      <div class="empty-state"><h2>Your explanation will appear here</h2><p>Seedcast cites the saved records or rules used in every response.</p></div>
+    {% endif %}
+  </section>
+</div>
+<p class="disclaimer">Educational explanations only. This guide is deterministic and grounded in saved application data; it is not a general-purpose chatbot or financial adviser.</p>
+{% endblock %}

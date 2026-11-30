@@ -17,10 +17,11 @@ The first-draft milestone was completed for the team's confirmed Monday, Novembe
 
 | Product area | Implemented evidence | Remaining production work |
 | --- | --- | --- |
-| Money Snapshot and Seed Split | Authenticated profile and budget workflow, validation, user isolation, transparent allocation rules | Additional usability testing and optional health-score refinements |
+| Money Snapshot and Seed Split | Authenticated profile and budget workflow, validation, user isolation, transparent allocation rules, and explainable health score | Additional usability testing |
 | Cast Explorer and AI forecast | Cached CSV ingestion, per-ticker offline training, saved point/quantile forecast, price chart, JSON APIs, stale/unavailable states, measured report card | Licensed current market feed, more assets, walk-forward retraining and calibrated probabilities |
 | Goal Simulator | User-owned create/read/update/delete workflow, validated scenarios, projected value, progress and gap | Optional connection to saved Seed Split amounts and richer scenario comparison |
-| Quality | 64 automated tests, migrations, reproducible demo command and no request-time training | Deployment, monitoring and final user evaluation |
+| Grounded Plan Guide | Saved-value explanations for surplus, allocation, goals, and forecasts; missing-data handling and stock-pick refusal | Optional LLM phrasing layer with the same structured grounding boundary |
+| Quality | 74 automated tests, migrations, reproducible demo command and no request-time training | Deployment, monitoring and final user evaluation |
 
 ## Final ownership through December 8
 

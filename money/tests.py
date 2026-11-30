@@ -7,6 +7,7 @@ from django.urls import reverse
 
 from .allocation import build_seed_split
 from .models import FinancialProfile, MonthlyBudget
+from .health import financial_health_score
 
 
 class MonthlyBudgetTests(TestCase):
@@ -230,3 +231,45 @@ class SeedSplitRuleTests(TestCase):
         self.assertContains(response, "Seed Split")
         self.assertContains(response, "$67.20")  # 60% of $112.00
         self.assertContains(response, "$22.40")  # 20% debt and 20% practice
+
+
+class FinancialHealthScoreTests(TestCase):
+    def test_score_uses_surplus_emergency_fund_and_debt_load(self):
+        user = get_user_model().objects.create_user("health", password="test-password-123")
+        profile = FinancialProfile.objects.create(
+            user=user, emergency_fund_months=Decimal("6")
+        )
+        budget = MonthlyBudget.objects.create(
+            profile=profile,
+            month=date(2026, 11, 1),
+            income=Decimal("2000"),
+            fixed_expenses=Decimal("1000"),
+            flexible_expenses=Decimal("500"),
+            debt_payments=Decimal("100"),
+        )
+        score = financial_health_score(profile, budget)
+        self.assertEqual(score.score, 100)
+        self.assertEqual(score.label, "Strong foundation")
+
+    def test_missing_snapshot_returns_zero_with_explanation(self):
+        user = get_user_model().objects.create_user("empty", password="test-password-123")
+        profile = FinancialProfile.objects.create(user=user)
+        score = financial_health_score(profile, None)
+        self.assertEqual(score.score, 0)
+        self.assertIn("Add a monthly snapshot", score.factors[0])
+
+    def test_dashboard_displays_score_methodology(self):
+        user = get_user_model().objects.create_user("score-ui", password="test-password-123")
+        profile = FinancialProfile.objects.create(user=user, emergency_fund_months=Decimal("3"))
+        MonthlyBudget.objects.create(
+            profile=profile,
+            month=date(2026, 11, 1),
+            income=Decimal("1000"),
+            fixed_expenses=Decimal("600"),
+            flexible_expenses=Decimal("200"),
+            debt_payments=Decimal("0"),
+        )
+        self.client.force_login(user)
+        response = self.client.get(reverse("money:dashboard"))
+        self.assertContains(response, "Financial health")
+        self.assertContains(response, "How the health score works")

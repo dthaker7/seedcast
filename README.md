@@ -1,6 +1,6 @@
 # Seedcast
 
-Seedcast is an educational Django web application for beginners who have a small amount of money left after monthly expenses. It starts with the user's money picture, calculates a monthly surplus, proposes a simple allocation, and later connects that plan to uncertainty-aware market forecasts, goals, and a grounded copilot.
+Seedcast is an educational Django web application for beginners who have a small amount of money left after monthly expenses. It starts with the user's money picture, calculates a monthly surplus, proposes a transparent allocation, connects the plan to uncertainty-aware market forecasts and goals, and explains saved values through a grounded Plan Guide.
 
 Seedcast uses paper-money simulations only. It does not provide investment advice.
 
@@ -15,6 +15,7 @@ Seedcast now provides three connected product areas:
 5. The dashboard displays the computed monthly surplus and recent snapshots.
 6. The user can save a Goal Simulator scenario and see its projected value and gap.
 7. Cast Explorer displays cached market history, a saved model forecast, and measured performance against a baseline.
+8. The Plan Guide explains the user's saved surplus, allocation, goal, or forecast and refuses personalized stock-pick requests.
 
 The application includes authentication, protected user records, related Django models, validated forms, reusable templates, internal JSON APIs, cached market data, and an offline scikit-learn pipeline that writes a real forecast to Django.
 
@@ -23,6 +24,7 @@ The application includes authentication, protected user records, related Django 
 - **Validation:** emergency-fund months must be 0 to 60; snapshot amounts cannot be negative; a snapshot needs at least one non-zero amount; months later than the current month are rejected; a second snapshot for the same month shows a form error instead of a database error.
 - **User isolation:** the logged-in user's profile is always taken from the session, never from POST data. Tests in `money/tests.py` (`UserIsolationTests`) prove one user cannot see or write another user's records.
 - **Seed Split (initial rules):** `money/allocation.py` splits a positive monthly surplus into an emergency fund (60% under 3 months saved, 30% from 3 to 6 months, 0% at 6+), extra debt payoff (20% when the budget has debt payments), and paper-money practice (the remainder). Buckets always sum exactly to the surplus. The dashboard shows the split with the reason for each bucket.
+- **Financial health summary:** `money/health.py` produces a transparent 0-100 educational score from surplus ratio, emergency-fund months, and debt-payment load. The dashboard exposes every point contribution; it is not a credit score.
 
 ## Local setup
 
@@ -79,6 +81,10 @@ The `markets` app owns curated assets, cached prices and saved forecasts.
 ## Goal Simulator
 
 Authenticated users can save contribution scenarios at `/goals/`. Each scenario stores a target, starting savings, monthly contribution, time horizon, and user-supplied annual return assumption. Seedcast displays the projected value and gap while clearly distinguishing the assumption from the market model. Goal records are scoped to their owner and covered by automated isolation tests.
+
+## Grounded Plan Guide
+
+The authenticated `/guide/` workflow explains only values already stored by Seedcast. It supports surplus, Seed Split, goal, and saved-forecast questions; lists the records or rules used; refuses personalized stock picks; and reports missing data instead of inventing numbers. The current implementation is deterministic so its grounding and refusal behavior remain reproducible and testable.
 
 ## Git workflow
 

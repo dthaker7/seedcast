@@ -22,6 +22,7 @@ INSTALLED_APPS = [
     "money",
     "markets",
     "goals",
+    "guide",
 ]
 
 MIDDLEWARE = [

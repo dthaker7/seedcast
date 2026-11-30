@@ -5,6 +5,7 @@ from django.shortcuts import redirect, render
 
 from .allocation import seed_split_for_budget
 from .forms import FinancialProfileForm, MonthlyBudgetForm, SignUpForm
+from .health import financial_health_score
 from .models import FinancialProfile
 
 
@@ -60,6 +61,7 @@ def dashboard(request):
     budgets = profile.monthly_budgets.all()
     latest_budget = budgets.first()
     seed_split = seed_split_for_budget(profile, latest_budget) if latest_budget else None
+    health_score = financial_health_score(profile, latest_budget)
     return render(
         request,
         "money/dashboard.html",
@@ -68,6 +70,7 @@ def dashboard(request):
             "budgets": budgets[:6],
             "latest_budget": latest_budget,
             "seed_split": seed_split,
+            "health_score": health_score,
         },
     )
 
