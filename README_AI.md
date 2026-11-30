@@ -17,6 +17,10 @@ The first-draft experiment intentionally tests the smallest technically relevant
 - Model: scikit-learn `GradientBoostingRegressor` with fixed hyperparameters and `random_state=42`.
 - Metrics: mean absolute error (MAE), root mean squared error (RMSE), directional accuracy, and model R-squared.
 
+### Model-selection rationale
+
+Gradient boosting fits this stage because the input is a small tabular feature set, the model captures nonlinear relationships, trains quickly on CPU, and produces deterministic results with a fixed seed. A neural sequence model would add data and tuning requirements that the two-year sample cannot support. A hosted language model is not appropriate because this task predicts a numeric return from structured market history. The training-mean baseline remains mandatory so added complexity must demonstrate measurable value.
+
 Run from the repository root:
 
 ```powershell
@@ -51,9 +55,26 @@ Measured pipeline runtime was **0.0527 seconds** on the development machine. The
 
 The online request path reads saved forecasts. It does not retrain the model while a user waits.
 
-## Copilot plan
+Run the complete Django demo integration with:
 
-The later copilot will receive only structured values that Seedcast already computed, such as surplus, risk comfort, allocation amounts, goal probability, and forecast ranges. It will explain those values and refuse requests that require unavailable data or personalized stock-picking advice.
+```powershell
+python manage.py load_demo_market_data
+```
+
+The command loads the curated asset fixture, stores the 506 frozen AAPL price rows, trains the point and quantile gradient-boosting models, and saves the latest forecast through the Markets app's `Forecast` model. It is idempotent and safe to rerun. The latest frozen observation is February 16, 2017, so the UI correctly labels the forecast stale rather than presenting it as current market advice.
+
+For another curated asset with an appropriately licensed cached CSV:
+
+```powershell
+python manage.py import_prices data/prices.csv --source <source-name>
+python manage.py train_forecast <TICKER>
+```
+
+Training requires at least 171 complete price-and-volume rows, which leaves at least 100 usable labeled observations after feature warm-up and the 21-day target. Invalid or insufficient data fails with an explicit command error and does not create a forecast.
+
+## Grounded explanation workflow
+
+The implemented Plan Guide receives only structured values Seedcast already computed, including the latest surplus, allocation buckets, goal projection, and saved forecast range. It identifies the saved records or rules used, refuses personalized stock-picking requests, and reports unavailable data without filling in a value. The current deterministic response layer makes grounding and refusal behavior reproducible; a future hosted language model may rephrase these facts but must not calculate or replace them.
 
 ## Reliability and safety
 
@@ -68,7 +89,7 @@ The later copilot will receive only structured values that Seedcast already comp
 
 - This is one ticker over roughly two years, so it is feasibility evidence rather than a production-quality market model.
 - A single chronological holdout is weaker than the planned walk-forward evaluation.
-- The experiment predicts a point return only; P10-P90 quantile models and probability calibration remain future work.
+- The Django demo uses separate 10th- and 90th-percentile gradient-boosting models for its displayed range. Its probability-positive value is an empirical training-residual estimate, not a calibrated probability.
 - Market regimes after February 2017 are not represented.
 - Feature engineering is deliberately small and does not yet include RSI or MACD.
 - The experiment treats the supplied adjusted-close series as point-in-time input. A production pipeline must verify point-in-time corporate-action handling rather than recomputing historical adjustments with future information.

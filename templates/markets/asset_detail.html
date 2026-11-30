@@ -13,9 +13,37 @@
     <article class="card"><h2>Likely range (P10 to P90)</h2><p class="metric">{{ forecast.p10_return|pct }} to {{ forecast.p90_return|pct }}</p></article>
     <article class="card"><h2>Chance of a gain</h2><p class="metric">{{ forecast.probability_positive|pct:0 }}</p></article>
   </section>
-  <p class="helptext">As of {{ forecast.as_of_date }} · model {{ forecast.model_version|default:"unknown" }}{% if forecast.is_stale %} · <strong>This forecast is stale.</strong>{% endif %}</p>
+  <p class="helptext">As of {{ forecast.as_of_date }} · model {{ forecast.model_version|default:"unknown" }}{% if forecast.is_stale %} · <span class="status-chip stale">Stale historical demonstration</span>{% endif %}</p>
+  <p class="disclaimer">The displayed range uses separate gradient-boosting quantile models. Chance of a gain is an empirical residual estimate and is not calibrated.</p>
 {% else %}
   <section class="empty-state"><h2>Forecast not computed yet</h2><p>Seedcast only shows forecasts produced by the model. Nothing is estimated or filled in here.</p></section>
+{% endif %}
+{% if price_chart %}
+<section class="form-card wide">
+  <div class="page-heading compact"><div><p class="eyebrow">Cached history</p><h2>Recent adjusted close</h2></div><p class="helptext">{{ price_chart.start }} to {{ price_chart.end }}</p></div>
+  <div class="chart-wrap">
+    <svg class="price-chart" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Recent closing-price trend from {{ price_chart.low|floatformat:2 }} to {{ price_chart.high|floatformat:2 }} dollars">
+      <line x1="0" y1="92" x2="100" y2="92" stroke="#d6ded9" stroke-width="0.5" />
+      <line x1="0" y1="8" x2="100" y2="8" stroke="#d6ded9" stroke-width="0.5" />
+      <polyline points="{{ price_chart.points }}" />
+    </svg>
+    <p class="helptext">Range: ${{ price_chart.low|floatformat:2 }} to ${{ price_chart.high|floatformat:2 }}</p>
+  </div>
+</section>
+{% endif %}
+{% if evaluation %}
+<section class="form-card wide">
+  <p class="eyebrow">Model report card</p>
+  <h2>Held-out performance against the baseline</h2>
+  <p>The final 20% of usable observations formed a chronological test set. Training labels that reached the test period were purged before fitting.</p>
+  <div class="comparison">
+    <span class="header">Metric</span><span class="header">Baseline</span><span class="header">Model</span>
+    <strong>MAE</strong><span>{{ evaluation.baseline_mae|floatformat:4 }}</span><span>{{ evaluation.model_mae|floatformat:4 }}</span>
+    <strong>RMSE</strong><span>{{ evaluation.baseline_rmse|floatformat:4 }}</span><span>{{ evaluation.model_rmse|floatformat:4 }}</span>
+    <strong>Directional accuracy</strong><span>{{ evaluation.baseline_directional_accuracy|pct:0 }}</span><span>{{ evaluation.model_directional_accuracy|pct:0 }}</span>
+  </div>
+  <p class="disclaimer">The model improved directional accuracy but performed worse on MAE and RMSE. Seedcast presents this as a limitation, not evidence for an investment decision.</p>
+</section>
 {% endif %}
 <section class="form-card wide">
   <h2>Recent closing prices</h2>

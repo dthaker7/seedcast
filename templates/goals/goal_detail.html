@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ goal.name }} | Seedcast{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">Saved goal scenario</p><h1>{{ goal.name }}</h1></div>
+  <div class="actions"><a class="button secondary" href="{% url 'goals:list' %}">All goals</a><a class="button" href="{% url 'goals:edit' goal.pk %}">Edit scenario</a></div>
+</div>
+<section class="card-grid four-up">
+  <article class="card"><h2>Target</h2><p class="metric">${{ goal.target_amount }}</p></article>
+  <article class="card"><h2>Projected value</h2><p class="metric">${{ goal.projected_value }}</p></article>
+  <article class="card"><h2>Time horizon</h2><p class="metric">{{ goal.horizon_months }} months</p></article>
+  <article class="card {% if goal.is_on_track %}highlight{% endif %}"><h2>Status</h2><p class="metric">{% if goal.is_on_track %}On track{% else %}${{ goal.projected_gap }} gap{% endif %}</p></article>
+</section>
+<section class="form-card wide">
+  <h2>Scenario progress</h2>
+  <div class="progress-track" role="img" aria-label="{{ goal.progress_percent }} percent of target projected"><span style="width: {{ goal.progress_percent }}%"></span></div>
+  <p><strong>{{ goal.progress_percent }}%</strong> of the target under this scenario.</p>
+  <dl class="detail-list">
+    <div><dt>Starting savings</dt><dd>${{ goal.current_savings }}</dd></div>
+    <div><dt>Monthly contribution</dt><dd>${{ goal.monthly_contribution }}</dd></div>
+    <div><dt>Annual return assumption</dt><dd>{{ goal.annual_return_rate }}%</dd></div>
+  </dl>
+</section>
+<form method="post" action="{% url 'goals:delete' goal.pk %}" class="danger-zone" onsubmit="return confirm('Delete this saved scenario?');">
+  {% csrf_token %}<button class="link-button danger" type="submit">Delete scenario</button>
+</form>
+<p class="disclaimer">Scenario only. The return assumption is supplied by the user and is not a Seedcast prediction or investment recommendation.</p>
+{% endblock %}

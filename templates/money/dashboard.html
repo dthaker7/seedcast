@@ -3,14 +3,16 @@
 {% block content %}
 <div class="page-heading">
   <div><p class="eyebrow">Dashboard</p><h1>Hi {{ user.username }}, here is your money.</h1></div>
-  <a class="button" href="{% url 'money:budget_create' %}">Add monthly snapshot</a>
+  <div class="actions"><a class="button secondary" href="{% url 'goals:list' %}">Test a goal</a><a class="button" href="{% url 'money:budget_create' %}">Add monthly snapshot</a></div>
 </div>
 {% if latest_budget %}
   <section class="card-grid">
     <article class="card highlight"><h2>Monthly surplus</h2><p class="metric">${{ latest_budget.surplus|floatformat:2 }}</p></article>
     <article class="card"><h2>Emergency fund</h2><p class="metric">{{ profile.emergency_fund_months }} months</p></article>
     <article class="card"><h2>Risk comfort</h2><p class="metric">{{ profile.get_risk_comfort_display }}</p></article>
+    <article class="card"><h2>Financial health</h2><p class="metric">{{ health_score.score }}/100</p><p>{{ health_score.label }}</p></article>
   </section>
+  <details class="form-card wide"><summary><strong>How the health score works</strong></summary><ul>{% for factor in health_score.factors %}<li>{{ factor }}</li>{% endfor %}</ul><p class="disclaimer">Educational summary based only on the saved snapshot. It is not a credit score or financial advice.</p></details>
   <section class="form-card" aria-labelledby="seed-split-heading">
     <h2 id="seed-split-heading">Seed Split for {{ latest_budget.month|date:"F Y" }}</h2>
     {% if seed_split.has_split %}
