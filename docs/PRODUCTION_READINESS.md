@@ -123,4 +123,4 @@ Then verify signup → profile → monthly budget → dashboard; goal scenario; 
 
 **Current status: reproducible local prototype with merged working Django and ML functionality; production deployment and 10,000-DAU readiness remain unverified.** For the course, this supplement provides documented infrastructure requirements, a sourced two-option cost comparison, and quantitative scaling assumptions. It does **not** satisfy the separate *working deployment* item or constitute measured load testing.
 
-Next development priorities: supervised deployment smoke test; PostgreSQL migration test; five recorded evaluation scenarios with latency and quality scores; performance and reliability checks. Do not mark any of these complete without real evidence.
+Next development priorities: supervised deployment smoke test; PostgreSQL migration test; performance and reliability checks on the deployed host. Do not mark any of these complete without real evidence.

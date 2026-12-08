@@ -64,7 +64,7 @@ Status values:
 | Requirement | Status | Owner | Definition of done |
 | --- | --- | --- | --- |
 | Relevant evaluation metrics | Complete | Dhruv | Final MAE, RMSE, directional accuracy, R-squared, and runtime recorded against a baseline; reproduced from `python -m ai_feasibility` on December 8, 2026 |
-| Five realistic tests | Planned | Suriyavardhan | Complete every field in `docs/EVALUATION_PLAN.md` using actual runs |
+| Five realistic tests | Complete | Suriyavardhan | Six scenarios in `docs/EVALUATION_PLAN.md` with actual output, team-agreed quality scores, and measured local latency (December 8, 2026) |
 | Two genuine failure cases | Complete | All | Duplicate-month snapshot crash (HTTP 500 to form error) and model worse than baseline on stale 2017 data; see `docs/FINAL_EVALUATION_EVIDENCE.md` |
 | One measured improvement | Complete | All | Cast Explorer N+1 query fix: 25 to 5 queries and 18.5 ms to 6.3 ms median on `/markets/`; see `docs/FINAL_EVALUATION_EVIDENCE.md` |
 | Automated application tests | Complete for current app | All | 74 money, markets, goals, guide, and AI tests pass locally; CI required before merge |

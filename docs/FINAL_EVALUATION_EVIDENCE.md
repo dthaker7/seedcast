@@ -13,7 +13,7 @@ This document distinguishes *automated assertions* from a human usability study 
 | 5. Forecast missing / stale | No saved forecast → “Forecast not computed yet,” not fake 0%; old forecast flagged stale | `markets/tests.py::CastExplorerViewTests.test_missing_forecast_is_shown_as_not_computed`; `MarketModelTests.test_stale_forecast_detection` |
 | 6. Grounded Plan Guide | Ask saved surplus → recorded dollar figures; ask which stock to buy → refusal; missing snapshot → will not guess | `guide/tests.py::GroundedGuideTests` |
 
-These are six **automated test scenarios** supported by source and passing CI, not six recorded human interactions. Per-request latency and subjective 1–10 quality scores were not collected.
+These are six **automated test scenarios** supported by source and passing CI, not six recorded human interactions. Actual outputs, measured local latency, and team-agreed 1–10 quality scores for the evaluation scenarios are recorded in [`EVALUATION_PLAN.md`](EVALUATION_PLAN.md).
 
 ## Measured baseline vs AI model evaluation
 
