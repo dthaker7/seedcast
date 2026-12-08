@@ -73,7 +73,7 @@ Status values:
 
 | Requirement | Status | Owner | Definition of done |
 | --- | --- | --- | --- |
-| Working deployment | Planned | Dhruv | Primary workflow runs on the selected host |
+| Working deployment | Complete | Dhruv | Deployed on Render Free on December 8, 2026 at https://seedcast-classroom-demo.onrender.com; signup, profile, monthly snapshot, dashboard Seed Split, goals, Plan Guide, Cast Explorer, AAPL forecast page and forecast API verified on the live site |
 | Infrastructure requirements | Complete | Dhruv | `docs/PRODUCTION_READINESS.md` section 2 |
 | Two-option cost comparison | Complete | Dhruv | `docs/PRODUCTION_READINESS.md` section 3: Render Free ($0) vs Render Starter ($7/month), with sources |
 | 10,000-DAU scalability analysis | Complete | Dhruv | `docs/PRODUCTION_READINESS.md` section 4 |

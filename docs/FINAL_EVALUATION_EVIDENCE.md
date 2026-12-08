@@ -77,4 +77,4 @@ python -m ai_feasibility --output artifacts/ai_feasibility_results.json
 
 ## Still missing or unverified
 
-A human usability study, live deployment smoke test, production request latency distribution, true 10,000-DAU load test, and probability calibration are not recorded. Do not replace these gaps with fabricated observations. The historical 2017 dataset and negative model R² make this a feasibility prototype, not a current market prediction. For hosting/security assumptions see `docs/PRODUCTION_READINESS.md`.
+The live classroom deployment (https://seedcast-classroom-demo.onrender.com) was checked on December 8, 2026; see `docs/FREE_TIER_DEPLOYMENT.md`. A human usability study, production request latency distribution, true 10,000-DAU load test, and probability calibration are not recorded. Do not replace these gaps with fabricated observations. The historical 2017 dataset and negative model R² make this a feasibility prototype, not a current market prediction. For hosting/security assumptions see `docs/PRODUCTION_READINESS.md`.
