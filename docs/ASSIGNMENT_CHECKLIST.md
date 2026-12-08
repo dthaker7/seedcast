@@ -63,10 +63,10 @@ Status values:
 
 | Requirement | Status | Owner | Definition of done |
 | --- | --- | --- | --- |
-| Relevant evaluation metrics | Complete for first draft | Dhruv | Actual MAE, RMSE, directional accuracy, R-squared, and runtime recorded against a baseline; broader final evaluation remains planned |
+| Relevant evaluation metrics | Complete | Dhruv | Final MAE, RMSE, directional accuracy, R-squared, and runtime recorded against a baseline; reproduced from `python -m ai_feasibility` on December 8, 2026 |
 | Five realistic tests | Planned | Suriyavardhan | Complete every field in `docs/EVALUATION_PLAN.md` using actual runs |
-| Two genuine failure cases | Planned | All | Document cause, impact, and improvement for observed failures |
-| One measured improvement | Planned | All | Before -> modification -> after evidence without fabricated results |
+| Two genuine failure cases | Complete | All | Duplicate-month snapshot crash (HTTP 500 to form error) and model worse than baseline on stale 2017 data; see `docs/FINAL_EVALUATION_EVIDENCE.md` |
+| One measured improvement | Complete | All | Cast Explorer N+1 query fix: 25 to 5 queries and 18.5 ms to 6.3 ms median on `/markets/`; see `docs/FINAL_EVALUATION_EVIDENCE.md` |
 | Automated application tests | Complete for current app | All | 74 money, markets, goals, guide, and AI tests pass locally; CI required before merge |
 
 ## Part 5: deployment and production readiness
@@ -74,10 +74,10 @@ Status values:
 | Requirement | Status | Owner | Definition of done |
 | --- | --- | --- | --- |
 | Working deployment | Planned | Dhruv | Primary workflow runs on the selected host |
-| Infrastructure requirements | Planned | Dhruv | CPU, RAM, storage, database, scheduled jobs, inference needs |
-| Two-option cost comparison | Planned | Dhruv | Realistic assumptions and monthly estimates |
-| 10,000-DAU scalability analysis | Planned | Dhruv | Bottlenecks, caching, jobs, database, and AI cost assumptions |
-| Security and reliability | In progress | All | Environment variables, permissions, validation, logging, rate limits, privacy |
+| Infrastructure requirements | Complete | Dhruv | `docs/PRODUCTION_READINESS.md` section 2 |
+| Two-option cost comparison | Complete | Dhruv | `docs/PRODUCTION_READINESS.md` section 3: Render Free ($0) vs Render Starter ($7/month), with sources |
+| 10,000-DAU scalability analysis | Complete | Dhruv | `docs/PRODUCTION_READINESS.md` section 4 |
+| Security and reliability | Complete | All | `DJANGO_SECRET_KEY` required when `DJANGO_DEBUG=False`, secure cookies and HTTPS settings, CSRF, form validation, login protection, user-isolation tests; rate limiting and monitoring discussed in `docs/PRODUCTION_READINESS.md` section 5, not implemented |
 
 ## Part 6: documentation and reproducibility
 
@@ -86,7 +86,7 @@ Status values:
 | Code, migrations, AI code, requirements, gitignore, README | Complete for current app | All | Implementation, migrations, pinned dependencies and reproducible commands are present |
 | Complete README setup instructions | Complete for prototype | Shared | A clean clone can install, migrate, test, and run |
 | AI documentation | Complete | Dhruv | `README_AI.md` records model choice, preprocessing, Django workflow, actual results, limitations, and safety boundaries |
-| Readable, separated, non-duplicated code | In progress | All | Pull-request review and CI required before merge |
+| Readable, separated, non-duplicated code | Complete | All | Separate `money`, `markets`, `goals`, and `guide` apps; GitHub Actions CI passes on `main` |
 | No exposed credentials or model weights | Complete for current repository | All | `.gitignore`; secret review before every merge |
 
 ## Evidence rules

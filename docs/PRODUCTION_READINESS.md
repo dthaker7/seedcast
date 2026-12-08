@@ -3,7 +3,7 @@
 
 ## 1. Verified current architecture and deployment status
 
-This assessment is based on the code present on `main` at commit `b40a734`. **The GitHub repository is public and the CI workflow passed; that is not proof of a public application deployment.** No production URL or validated deployment is claimed here.
+This assessment is based on the code present on `main` at commit `ec16772`. **The GitHub repository is public and the CI workflow passed; that is not proof of a public application deployment.** No production URL or validated deployment is claimed here.
 
 Current implementation:
 - **Frontend:** Server-rendered Django templates and static CSS.
@@ -27,13 +27,13 @@ Frozen CSV -> offline feature engineering -> scikit-learn models
 
 | Component | As implemented | Production target |
 | --- | --- | --- |
-| HTTP / app server | Django `runserver` for local use; WSGI entrypoint exists | Production WSGI server (e.g. Gunicorn), TLS proxy, health checks |
+| HTTP / app server | Gunicorn pinned in `requirements.txt` and used by `render.yaml`; `runserver` for local use | Production WSGI server (e.g. Gunicorn), TLS proxy, health checks |
 | Runtime | Python 3.14 in CI; Django 6.1.1 | Pinned compatible runtime, reproducible build |
 | Web RAM / CPU | Not measured | Start with 0.5 vCPU / 512 MB for *testing only*; memory/load testing may require 1 vCPU / 2 GB or larger |
-| Database | Local SQLite | Managed PostgreSQL with TLS, backups, migrations and connection limits |
+| Database | SQLite by default; PostgreSQL through `DATABASE_URL` (`dj-database-url` and `psycopg`) | Managed PostgreSQL with TLS, backups, migrations and connection limits |
 | Cached market data | Django rows, frozen CSV | Scheduled ingestion with permitted/licensed data, timestamps and validation |
 | AI training | Offline Django management command | Scheduled background job / worker with bounded CPU and memory, no request-time training |
-| Static files | Django static configuration | Collected static assets via WhiteNoise or external static host |
+| Static files | WhiteNoise with compressed static files and `collectstatic` | Collected static assets via WhiteNoise or external static host |
 | Secrets | Operating-system environment variables supported | Managed deployment secrets, unique `DJANGO_SECRET_KEY`, rotated credentials |
 | Observability | Django / GitHub logs | Error monitoring, request latency, model age and pipeline failure alerts |
 
@@ -60,7 +60,7 @@ Vendor sources:
 - Render compute specifications: https://render.com/docs/compute-plans
 - Neon free capacity announcement (Oct. 2, 2026): https://neon.com/blog/neon-free-plan-1-gb-per-project
 
-**Deployment blocker:** Current Django code is SQLite-specific and has not been wired to a `DATABASE_URL` PostgreSQL configuration. `requirements.txt` currently does not include a production WSGI server, PostgreSQL adapter or static-serving dependency. Therefore changing the host alone will **not** provide a durable working production instance. Apply and test code changes before deploying.
+**Deployment status:** Gunicorn, the PostgreSQL adapter (`psycopg`), `DATABASE_URL` support (`dj-database-url`) and WhiteNoise static serving are now in `requirements.txt` and `config/settings.py`, and `render.yaml` defines a Render Free web service. Without a `DATABASE_URL`, the free service uses SQLite on an ephemeral disk, so user data can be lost on restart. No live deployment has been verified yet.
 
 ## 4. Illustrative 10,000-daily-active-user capacity analysis
 
@@ -93,14 +93,14 @@ The model output is **not calibrated or investment-grade**: the leakage-controll
 - Saved forecasts have stale/unavailable states.
 
 **Must be addressed before hosting publicly:**
-1. Set `DJANGO_DEBUG=False`; generate strong per-deployment `DJANGO_SECRET_KEY`; configure strict `DJANGO_ALLOWED_HOSTS`.
-2. **Fail closed on missing production SECRET_KEY** rather than relying on current `insecure-local-development-key` fallback.
-3. Add PostgreSQL configuration and a migration strategy; test `migrate` and demo data load against the target database.
-4. Configure HTTPS proxy/security settings (`SECURE_SSL_REDIRECT`, HSTS only after TLS validation, secure session/CSRF cookies, trusted proxy headers as appropriate).
-5. Add static serving, correct `collectstatic` handling, and a production app server.
+1. **Done** (`render.yaml`, `config/settings.py`): `DJANGO_DEBUG=False`, a generated per-deployment `DJANGO_SECRET_KEY`, and `DJANGO_ALLOWED_HOSTS=.onrender.com`.
+2. **Done** (`config/settings.py`): startup fails with an error if `DJANGO_SECRET_KEY` is missing while `DJANGO_DEBUG=False`; the development key is used only when debugging.
+3. **Partly done:** PostgreSQL configuration through `DATABASE_URL` exists; `migrate` and the demo data load have not yet been tested against a real PostgreSQL database.
+4. **Done** (`config/settings.py`, when `DJANGO_DEBUG=False`): `SECURE_PROXY_SSL_HEADER`, `SECURE_SSL_REDIRECT`, secure session and CSRF cookies. HSTS is intentionally not enabled until TLS is validated on the live host.
+5. **Done:** WhiteNoise static serving, `collectstatic` in the Render build command, and Gunicorn as the app server.
 6. Add throttling and error monitoring; disable public admin exposure if unnecessary, enforce strong admin access.
 7. Review license/permission for any future live price feed; frozen historical AAPL demo data is for educational demonstration.
-8. Run `python manage.py check --deploy` with deployment environment variables and close findings before release.
+8. Run `python manage.py check --deploy` with deployment environment variables and close findings before release. On December 8, 2026 the only finding was the optional HSTS warning (`security.W004`).
 9. Verify the **real browser user journey** on the deployed host, backups and restore capability; no live-deployment claim should be made before these pass.
 
 ## 6. Reproducibility (current local prototype)
@@ -123,4 +123,4 @@ Then verify signup → profile → monthly budget → dashboard; goal scenario; 
 
 **Current status: reproducible local prototype with merged working Django and ML functionality; production deployment and 10,000-DAU readiness remain unverified.** For the course, this supplement provides documented infrastructure requirements, a sourced two-option cost comparison, and quantitative scaling assumptions. It does **not** satisfy the separate *working deployment* item or constitute measured load testing.
 
-Next development priorities: production DB/settings + server setup; supervised deployment smoke test; five recorded evaluation scenarios/two observed failures/one measured improvement; performance and reliability checks. Do not mark any of these complete without real evidence.
+Next development priorities: supervised deployment smoke test; PostgreSQL migration test; five recorded evaluation scenarios with latency and quality scores; performance and reliability checks. Do not mark any of these complete without real evidence.
