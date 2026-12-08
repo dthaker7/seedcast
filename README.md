@@ -8,7 +8,7 @@ Seedcast uses paper-money simulations only. It does not provide investment advic
 
 ## Current application
 
-Seedcast now provides three connected product areas:
+Seedcast currently provides these connected product workflows:
 
 1. A user creates an account.
 2. The user saves emergency-fund and risk-comfort information.
@@ -59,8 +59,8 @@ Ownership is divided by complete product slices so every member contributes mode
 | Owner | Final feature slice | Monday first-draft deliverable | Primary branch |
 | --- | --- | --- | --- |
 | Parul Mudaliar (`parulm2`) | Money Snapshot, profile, dashboard, health score, Seed Split | Review and extend the `money` models/forms; add profile validation and one allocation rule test | `feature/money-profile` |
-| Suriyavardhan Gopal (`gopal8`) | Market data pipeline, Cast Explorer, Stock Detail, Report Card, Copilot integration and evaluation | Add `markets` app with `MarketAsset` and `Forecast` models, sample data, explorer list, and one JSON endpoint | `feature/markets-explorer` |
-| Dhruv Thakkar (`dthaker3`) | Forecast ML service, Goal Simulator, Time Machine, shared UI patterns | Add the initial scikit-learn experiment/service contract, `README_AI.md`, and a small feasibility result using frozen sample data | `feature/ai-goals` |
+| Suriyavardhan Gopal (`gopal8`) | Market data pipeline, Cast Explorer, Stock Detail, Report Card, deterministic Plan Guide, and evaluation | Add `markets` app with `MarketAsset` and `Forecast` models, sample data, explorer list, and one JSON endpoint | `feature/markets-explorer` |
+| Dhruv Thakkar (`dthaker3`) | Forecast ML service, Goal Simulator, and shared UI patterns (Time Machine remains future work) | Add the initial scikit-learn experiment/service contract, `README_AI.md`, and a small feasibility result using frozen sample data | `feature/ai-goals` (merged into `main`) |
 
 The split reconciles the contribution contract with the later project plan: Suriyavardhan owns market data and AI-agent integration; Dhruv owns the stock-prediction model and financial simulation; Parul owns product scoping and the user money workflow.
 
@@ -79,6 +79,13 @@ The `markets` app owns curated assets, cached prices and saved forecasts.
 | JSON API | `/markets/api/assets/` and `/markets/api/forecasts/<TICKER>/` | GET only. Unknown ticker returns 404. A ticker with no forecast returns nulls and `"status": "unavailable"`; forecasts older than 7 days return `"status": "stale"`. |
 
 **Integration with Dhruv's model:** `load_demo_market_data` writes a real `Forecast` row (`asset`, `as_of_date`, `horizon_trading_days`, `expected_return`, `p10_return`, `p90_return`, `probability_positive`, `model_version`, `data_source`). Normal web requests only read saved results and never train a model while the user waits.
+
+## Current feature boundaries
+
+- The financial profile is an authenticated profile form and monthly-budget workflow, **not** a five-step wizard.
+- The **Time Machine historical simulation is not implemented**; it remains an optional future feature.
+- The forecast interface reports an expected return, P10–P90 range, an estimated probability of a positive return, freshness, and a model report card. **It does not display a separate confidence label or ranked feature drivers.**
+- The Plan Guide is deterministic and uses saved application values; no external LLM is integrated.
 
 ## Goal Simulator
 

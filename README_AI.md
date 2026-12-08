@@ -2,7 +2,7 @@
 
 ## Meaningful AI feature
 
-The first AI feature is an uncertainty-aware 21-trading-day market forecast for a small, curated set of liquid stocks and ETFs. The application will show an expected return, P10-P90 interval, probability of a positive month, confidence, and the most important input indicators. It will not produce buy or sell labels.
+The implemented AI feature is an uncertainty-aware 21-trading-day market forecast based on cached historical prices. Where a saved forecast is available, the application displays its expected return, P10–P90 range, estimated probability of a positive return, data freshness, and model report card. The current interface **does not display a separate confidence label or a ranked list of input-feature drivers**. The model does not issue buy or sell labels. Historical AAPL demo data ends in February 2017 and must not be treated as a current forecast.
 
 ## First-draft feasibility experiment
 
@@ -81,7 +81,7 @@ The implemented Plan Guide receives only structured values Seedcast already comp
 - Validate missing, stale, or insufficient price history before inference.
 - Keep a frozen sample dataset so the demo does not depend on a live API.
 - Catch pipeline and model failures without replacing missing forecasts with zero.
-- Display data freshness, uncertainty, track record, and an educational-use notice.
+- Display data freshness, the prediction range, available measured backtest metrics, and an educational-use notice. A dedicated confidence score and per-feature driver explanation are not implemented.
 - Store API keys only in environment variables.
 - Do not claim accuracy until tests produce measured results.
 

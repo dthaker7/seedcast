@@ -4,7 +4,7 @@ This file is the shared handoff for AI-related work. Update it in the same pull 
 
 ## Current verified experiment
 
-- Branch: `feature/ai-goals`
+- Current integrated branch: `main` (original development branch: `feature/ai-goals`)
 - Command: `python -m ai_feasibility --output artifacts/ai_feasibility_results.json`
 - Dataset: `data/aapl_daily_2015_2017.csv`
 - Forecast target: adjusted-close return over the next 21 trading days
@@ -35,6 +35,8 @@ Suriyavardhan's market app should consume saved forecast records rather than tra
 5. Add a dated changelog entry below with the commit or pull request.
 
 ## Changelog
+
+- 2026-12-08: Updated status to reflect the merged `main` implementation and the documented UI limitations (no separate confidence label or displayed feature drivers). Historical feasibility results remain unchanged.
 
 - 2026-11-15: Purged 21 training rows whose forward labels overlapped the test feature period and reran the experiment. The leakage-free model was worse than the baseline on MAE/RMSE; the limitation is recorded without hiding the result.
 - 2026-11-13: Added the frozen-data experiment and recorded the initial run. Those metrics were superseded after the label-overlap audit.
