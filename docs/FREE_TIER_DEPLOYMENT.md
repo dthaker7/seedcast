@@ -31,4 +31,4 @@ For durable storage later, create an independently approved **free** Neon Postgr
 
 ### Status
 
-Deployment configuration added for review. **No real service, URL, live browser test, durable storage or zero-dollar billing verification claimed.**
+Deployed on December 8, 2026 from `main` as a Render Free web service at **https://seedcast-classroom-demo.onrender.com**. The live site was checked in a browser: signup, profile, monthly snapshot, dashboard and Seed Split, goals, Plan Guide, Cast Explorer (10 assets), the AAPL forecast page and `/markets/api/forecasts/AAPL/` (`"status": "stale"`). Storage is still ephemeral SQLite, so accounts reset on restart. **No durable storage, load test or billing verification is claimed.**

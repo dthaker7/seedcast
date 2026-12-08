@@ -4,6 +4,8 @@ Seedcast is an educational Django web application for beginners who have a small
 
 Seedcast uses paper-money simulations only. It does not provide investment advice.
 
+**Live demo:** https://seedcast-classroom-demo.onrender.com (Render Free plan: the site sleeps when idle, so the first visit can take up to a minute, and user accounts reset whenever the service restarts. Use a throwaway account and no real financial data.)
+
 ## Current application
 
 Seedcast now provides three connected product areas:
@@ -120,4 +122,4 @@ The current first-draft scope is documented in
 
 ## Optional $0 classroom hosting
 
-A **Render Free** blueprint is provided at [`render.yaml`](render.yaml); see [`docs/FREE_TIER_DEPLOYMENT.md`](docs/FREE_TIER_DEPLOYMENT.md) for step-by-step instructions and warnings. The default web service uses **ephemeral SQLite**: any registered users, goals and budgets may disappear after restarts. It is for disposable demonstrations only, **not production or real financial data**. No paid database or persistent disk is provisioned. Use a separately approved free PostgreSQL `DATABASE_URL` if durable demo data is required. Local setup above remains the reliable reproduction path. A configuration file does not itself mean that a website has been deployed.
+A **Render Free** blueprint is provided at [`render.yaml`](render.yaml); see [`docs/FREE_TIER_DEPLOYMENT.md`](docs/FREE_TIER_DEPLOYMENT.md) for step-by-step instructions and warnings. The default web service uses **ephemeral SQLite**: any registered users, goals and budgets may disappear after restarts. It is for disposable demonstrations only, **not production or real financial data**. No paid database or persistent disk is provisioned. Use a separately approved free PostgreSQL `DATABASE_URL` if durable demo data is required. Local setup above remains the reliable reproduction path. The blueprint was deployed on December 8, 2026 at https://seedcast-classroom-demo.onrender.com.

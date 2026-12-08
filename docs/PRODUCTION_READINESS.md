@@ -3,7 +3,7 @@
 
 ## 1. Verified current architecture and deployment status
 
-This assessment is based on the code present on `main` at commit `ec16772`. **The GitHub repository is public and the CI workflow passed; that is not proof of a public application deployment.** No production URL or validated deployment is claimed here.
+This assessment is based on the code present on `main` at commit `ec16772`. **The GitHub repository is public and the CI workflow passed.** A classroom demonstration is live on Render Free at https://seedcast-classroom-demo.onrender.com (deployed December 8, 2026); it is not a production deployment.
 
 Current implementation:
 - **Frontend:** Server-rendered Django templates and static CSS.
@@ -60,7 +60,7 @@ Vendor sources:
 - Render compute specifications: https://render.com/docs/compute-plans
 - Neon free capacity announcement (Oct. 2, 2026): https://neon.com/blog/neon-free-plan-1-gb-per-project
 
-**Deployment status:** Gunicorn, the PostgreSQL adapter (`psycopg`), `DATABASE_URL` support (`dj-database-url`) and WhiteNoise static serving are now in `requirements.txt` and `config/settings.py`, and `render.yaml` defines a Render Free web service. Without a `DATABASE_URL`, the free service uses SQLite on an ephemeral disk, so user data can be lost on restart. No live deployment has been verified yet.
+**Deployment status:** Gunicorn, the PostgreSQL adapter (`psycopg`), `DATABASE_URL` support (`dj-database-url`) and WhiteNoise static serving are now in `requirements.txt` and `config/settings.py`, and `render.yaml` defines a Render Free web service. Without a `DATABASE_URL`, the free service uses SQLite on an ephemeral disk, so user data can be lost on restart. The service was deployed on December 8, 2026 at https://seedcast-classroom-demo.onrender.com and the main user journey was checked in a browser.
 
 ## 4. Illustrative 10,000-daily-active-user capacity analysis
 
@@ -121,6 +121,6 @@ Then verify signup → profile → monthly budget → dashboard; goal scenario; 
 
 ## 7. Assessment and next action
 
-**Current status: reproducible local prototype with merged working Django and ML functionality; production deployment and 10,000-DAU readiness remain unverified.** For the course, this supplement provides documented infrastructure requirements, a sourced two-option cost comparison, and quantitative scaling assumptions. It does **not** satisfy the separate *working deployment* item or constitute measured load testing.
+**Current status: working Django and ML prototype, reproducible locally and live as a classroom demo on Render Free (https://seedcast-classroom-demo.onrender.com); production hosting with durable storage and 10,000-DAU readiness remain unverified.** For the course, this supplement provides documented infrastructure requirements, a sourced two-option cost comparison, and quantitative scaling assumptions. The working classroom deployment is recorded in `docs/FREE_TIER_DEPLOYMENT.md`; this supplement does not constitute measured load testing.
 
-Next development priorities: supervised deployment smoke test; PostgreSQL migration test; performance and reliability checks on the deployed host. Do not mark any of these complete without real evidence.
+Next development priorities: PostgreSQL migration test and durable storage; performance and reliability checks on the deployed host. Do not mark any of these complete without real evidence.
