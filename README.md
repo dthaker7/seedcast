@@ -117,3 +117,7 @@ The current first-draft scope is documented in
 [docs/FIRST_DRAFT_SCOPE.md](docs/FIRST_DRAFT_SCOPE.md). Evaluation results must be recorded from actual runs using
 [docs/EVALUATION_PLAN.md](docs/EVALUATION_PLAN.md); placeholders must never be presented as completed results.
 
+
+## Optional $0 classroom hosting
+
+A **Render Free** blueprint is provided at [`render.yaml`](render.yaml); see [`docs/FREE_TIER_DEPLOYMENT.md`](docs/FREE_TIER_DEPLOYMENT.md) for step-by-step instructions and warnings. The default web service uses **ephemeral SQLite**: any registered users, goals and budgets may disappear after restarts. It is for disposable demonstrations only, **not production or real financial data**. No paid database or persistent disk is provisioned. Use a separately approved free PostgreSQL `DATABASE_URL` if durable demo data is required. Local setup above remains the reliable reproduction path. A configuration file does not itself mean that a website has been deployed.
