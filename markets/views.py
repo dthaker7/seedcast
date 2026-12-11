@@ -10,6 +10,14 @@ from .models import Forecast, MarketAsset, PriceBar
 
 DISCLAIMER = "Educational paper-money simulation only. Not investment advice."
 
+# Only verified curated ticker/exchange combinations may be embedded.
+TRADINGVIEW_SYMBOLS = {
+    "AAPL": "NASDAQ:AAPL", "MSFT": "NASDAQ:MSFT", "NVDA": "NASDAQ:NVDA",
+    "JNJ": "NYSE:JNJ", "KO": "NYSE:KO", "SPY": "AMEX:SPY",
+    "VTI": "AMEX:VTI", "VXUS": "NASDAQ:VXUS", "BND": "NASDAQ:BND",
+    "QQQ": "NASDAQ:QQQ",
+}
+
 
 def _filtered_assets(request):
     assets = MarketAsset.objects.filter(is_active=True).prefetch_related("forecasts", "prices")
@@ -85,6 +93,7 @@ def asset_detail(request, ticker):
             "prices": prices[:30],
             "price_chart": _price_chart(prices),
             "evaluation": _evaluation_result() if asset.ticker == "AAPL" else None,
+            "tradingview_symbol": TRADINGVIEW_SYMBOLS.get(asset.ticker),
             "disclaimer": DISCLAIMER,
         },
     )
