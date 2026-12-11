@@ -34,6 +34,7 @@ class CoachConversationTests(TestCase):
         self.assertContains(response, "Why?")
         self.assertContains(response, "Latest saved MonthlyBudget")
         self.assertEqual(len(response.context["conversation"]), 2)
+        self.assertContains(response, "Income (USD 2,200.00) minus fixed expenses")
 
     def test_followup_without_context_does_not_invent_data(self):
         response = self.ask("Tell me more")
@@ -75,3 +76,10 @@ class CoachConversationTests(TestCase):
         response = self.ask("Explain <script>alert('danger')</script>")
         self.assertNotContains(response, "<script>", html=False)
         self.assertContains(response, "&lt;script&gt;", html=False)
+
+    def test_split_why_explains_saved_emergency_fund_rule(self):
+        self.ask("How was my Seed Split calculated?")
+        response = self.ask("Why?")
+        self.assertContains(response, "Why your Seed Split looks this way")
+        self.assertContains(response, "fixed educational rules")
+        self.assertContains(response, "1 months saved")
