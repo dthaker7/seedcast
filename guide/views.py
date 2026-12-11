@@ -1,8 +1,9 @@
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render
+from django.shortcuts import redirect, render
+from django.views.decorators.http import require_POST
 
+from .conversation import answer_in_conversation, clear_history, history_for_user
 from .forms import GuideQuestionForm
-from .service import answer_question
 
 
 @login_required
@@ -11,7 +12,22 @@ def guide(request):
     if request.method == "POST":
         form = GuideQuestionForm(request.POST)
         if form.is_valid():
-            answer = answer_question(request.user, form.cleaned_data["question"])
+            answer, _ = answer_in_conversation(
+                request.user, request.session, form.cleaned_data["question"]
+            )
+            # Clear the textarea but keep displayed history.
+            form = GuideQuestionForm()
     else:
         form = GuideQuestionForm()
-    return render(request, "guide/guide.html", {"form": form, "answer": answer})
+    return render(
+        request, "guide/guide.html",
+        {"form": form, "answer": answer,
+         "conversation": history_for_user(request.session, request.user)},
+    )
+
+
+@login_required
+@require_POST
+def clear_conversation(request):
+    clear_history(request.session, request.user)
+    return redirect("guide:home")
