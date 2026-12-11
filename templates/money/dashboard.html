@@ -5,6 +5,17 @@
   <div><p class="eyebrow">Dashboard</p><h1>Hi {{ user.username }}, here is your money.</h1></div>
   <div class="actions"><a class="button secondary" href="{% url 'goals:list' %}">Test a goal</a><a class="button" href="{% url 'money:budget_create' %}">Add monthly snapshot</a></div>
 </div>
+{% if demo_data_available %}
+<section class="form-card wide" aria-label="Load synthetic example records">
+  <h2>Try Seedcast with fictional sample data</h2>
+  <p>One click sets up a made-up monthly budget, a savings goal, and two months of sample transactions. Explore the six educational features without entering any personal financial information. Nothing is sent to Gemini unless you explicitly opt in on the coach page.</p>
+  <form method="post" action="{% url 'money:load_demo_data' %}">
+    {% csrf_token %}
+    <button class="button" type="submit">Load synthetic demo data</button>
+  </form>
+  <p class="disclaimer">All example figures and merchants are invented for this classroom demo. Only available when your account has no existing budget, transactions, or goals.</p>
+</section>
+{% endif %}
 {% if latest_budget %}
   <section class="card-grid">
     <article class="card highlight"><h2>Monthly surplus</h2><p class="metric">${{ latest_budget.surplus|floatformat:2 }}</p></article>
