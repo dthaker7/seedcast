@@ -23,7 +23,7 @@ def answer_question(user, question):
     normalized = question.casefold()
     profile, budget = _money_context(user)
 
-    stock_pick_terms = ("which stock", "what stock", "should i buy", "buy or sell", "stock pick")
+    stock_pick_terms = ("which stock", "what stock", "which etf", "what etf", "should i buy", "buy or sell", "stock pick", "buy now", "sell now")
     if any(term in normalized for term in stock_pick_terms):
         return GuideAnswer(
             title="I cannot choose an investment for you",
