@@ -120,9 +120,26 @@ def compare_scenarios(data, surplus):
     inflation = data.get("inflation_rate") or Decimal("0")
     inflation_factor = (Decimal("1") + inflation / Decimal("100")) ** (Decimal(data["months"]) / Decimal("12"))
     real_value = (expanded / inflation_factor).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    checkpoints = sorted({0, 1, int(data["months"]) // 4,
+                          int(data["months"]) // 2,
+                          3 * int(data["months"]) // 4,
+                          int(data["months"])})
+    timeline = []
+    for month in checkpoints:
+        if month > data["months"]:
+            continue
+        timeline.append({
+            "month": month,
+            "base": scenario_projection(data["current_savings"], data["monthly_goal_savings"],
+                                        month, data["annual_return"]),
+            "expanded": scenario_projection(
+                data["current_savings"], data["monthly_goal_savings"] + remainder,
+                month, data["annual_return"]
+            ),
+        })
     return {"emergency": emergency, "debt": debt, "remainder": remainder, "shock": shock,
             "available": available, "inflation": inflation,
-            "expanded_in_today_dollars": real_value,
+            "expanded_in_today_dollars": real_value, "timeline": timeline,
             "monthly_interest_saved": monthly_interest_saved, "base": base, "expanded": expanded}
 
 
@@ -157,3 +174,43 @@ def adaptive_education(profile, budget, debt_apr):
         result.append("Compare emergency reserves, borrowing costs and time horizon to understand different plans. Seedcast does not prescribe a security or portfolio.")
     result.append("Adjust the allocations yourself; all calculations are hypothetical and use saved values plus your assumptions.")
     return result
+
+
+def adaptive_allocation_options(profile, budget, debt_apr=Decimal("0")):
+    """Offer understandable cash/debt/goal trade-offs, never securities picks.
+
+    Options are educational comparisons, NOT ranked recommendations.
+    Each option preserves the exact surplus and rounds monetary values to cents.
+    """
+    if budget is None or budget.surplus <= 0:
+        return []
+    surplus = budget.surplus.quantize(Decimal("0.01"))
+    months = profile.emergency_fund_months if profile else Decimal("0")
+    has_debt = budget.debt_payments > 0
+    apr = Decimal(debt_apr)
+
+    def option(title, cash_share, debt_share, explanation):
+        cash = (surplus * cash_share).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        debt = (surplus * debt_share).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        return {"title": title, "emergency": cash, "debt": debt,
+                "goals": surplus - cash - debt, "explanation": explanation}
+
+    if months < 3:
+        standard_cash, buffer_cash, debt_cash = Decimal("0.60"), Decimal("0.70"), Decimal("0.25")
+    elif months < 6:
+        standard_cash, buffer_cash, debt_cash = Decimal("0.30"), Decimal("0.40"), Decimal("0.15")
+    else:
+        standard_cash, buffer_cash, debt_cash = Decimal("0"), Decimal("0.20"), Decimal("0.05")
+    base_debt = Decimal("0.20") if has_debt else Decimal("0")
+    buffer_debt = Decimal("0.15") if has_debt else Decimal("0")
+    debt_focus_share = Decimal("0.55") if apr >= 15 else Decimal("0.35")
+    if not has_debt:
+        debt_focus_share = Decimal("0")
+    return [
+        option("Current educational Seed Split", standard_cash, base_debt,
+               "Uses your saved emergency-fund months and whether debt payments exist."),
+        option("Cash-buffer scenario", buffer_cash, buffer_debt,
+               "Illustrates directing more of the monthly surplus toward liquid emergency savings."),
+        option("Debt-cost scenario", debt_cash, debt_focus_share,
+               "Illustrates larger extra debt payments when debt is present. The APR is a user-entered assumption."),
+    ]

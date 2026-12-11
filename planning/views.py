@@ -16,7 +16,7 @@ from .models import SandboxBankConnection, Transaction
 from .plaid_client import PlaidSandboxError, configured as plaid_configured
 from . import plaid_client
 from .plaid_sync import encrypt_access_token, decrypt_access_token, apply_updates
-from .services import adaptive_education, compare_scenarios, educational_insights, parse_csv_upload, transaction_summary
+from .services import adaptive_allocation_options, adaptive_education, compare_scenarios, educational_insights, parse_csv_upload, transaction_summary
 
 
 @login_required
@@ -86,15 +86,17 @@ def scenarios(request):
     surplus = max(budget.surplus, Decimal("0")) if budget else Decimal("0")
     result = None
     education = []
+    options = []
     form = PlanningForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         try:
             result = compare_scenarios(form.cleaned_data, surplus)
             education = adaptive_education(profile, budget, form.cleaned_data["debt_apr"])
+            options = adaptive_allocation_options(profile, budget, form.cleaned_data["debt_apr"])
         except ValueError as exc:
             form.add_error(None, str(exc))
     return render(request, "planning/scenarios.html",
-                  {"form": form, "surplus": surplus, "budget": budget, "result": result, "education": education})
+                  {"form": form, "surplus": surplus, "budget": budget, "result": result, "education": education, "options": options})
 
 
 def etf_guide(request):
