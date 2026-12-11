@@ -1,26 +1,60 @@
 {% extends "base.html" %}
-{% block title %}Plan Guide | Seedcast{% endblock %}
+{% block title %}Financial Coach | Seedcast{% endblock %}
 {% block content %}
-<div class="page-heading"><div><p class="eyebrow">Grounded Plan Guide</p><h1>Ask about your saved Seedcast results</h1><p class="lede">The guide explains stored values and transparent rules. It does not invent missing numbers or provide stock picks.</p></div></div>
+<div class="page-heading"><div>
+<p class="eyebrow">Seedcast Financial Coach — grounded preview</p>
+<h1>Explore your money decisions</h1>
+<p class="lede">Ask follow-up questions about your saved budget, emergency reserves, spending, goals and historical market data. Responses come from deterministic rules and saved records—this is not a generative LLM.</p>
+</div></div>
 <div class="split-layout guide-layout">
   <section class="form-card">
     <form method="post">
       {% csrf_token %}
       {{ form.as_p }}
-      <button class="button" type="submit">Explain my result</button>
+      <button class="button" type="submit">Ask Seedcast</button>
     </form>
-    <div class="suggestions"><p class="helptext">Try asking:</p><ul><li>What is my latest surplus?</li><li>How was my Seed Split calculated?</li><li>Am I on track for my goal?</li><li>Explain the saved AAPL forecast.</li></ul></div>
+    <div class="suggestions">
+      <p class="helptext">Ideas to try:</p>
+      <ul>
+        <li>What is my latest surplus?</li>
+        <li>Why?</li>
+        <li>How was my Seed Split calculated?</li>
+        <li>Explain my spending and recurring payments.</li>
+        <li>How does an emergency fund help?</li>
+        <li>Am I on track for my goal?</li>
+        <li>Explain the saved AAPL forecast.</li>
+      </ul>
+    </div>
+    {% if conversation %}
+    <form method="post" action="{% url 'guide:clear' %}">
+      {% csrf_token %}
+      <button type="submit">Clear this conversation</button>
+    </form>
+    {% endif %}
   </section>
   <section>
-    {% if answer %}
-      <article class="answer-card {% if answer.refused %}refusal{% endif %}">
-        <p class="eyebrow">Seedcast response</p><h2>{{ answer.title }}</h2><p>{{ answer.text }}</p>
-        <h3>Values used</h3><ul>{% for source in answer.sources %}<li>{{ source }}</li>{% endfor %}</ul>
-      </article>
+    {% if conversation %}
+      <section aria-label="Conversation history">
+        <h2>Conversation</h2>
+        {% for turn in conversation %}
+          <article class="answer-card {% if turn.refused %}refusal{% endif %}">
+            <p class="eyebrow">Your question</p>
+            <p>{{ turn.question }}</p>
+            <p class="eyebrow">Seedcast explanation</p>
+            <h3>{{ turn.title }}</h3>
+            <p>{{ turn.text }}</p>
+            <h4>Values and rules used</h4>
+            <ul>{% for source in turn.sources %}<li>{{ source }}</li>{% endfor %}</ul>
+          </article>
+        {% endfor %}
+      </section>
     {% else %}
-      <div class="empty-state"><h2>Your explanation will appear here</h2><p>Seedcast cites the saved records or rules used in every response.</p></div>
+      <div class="empty-state">
+        <h2>Start with your money snapshot</h2>
+        <p>This coach explains only data you have saved. If information is missing, it will tell you.</p>
+      </div>
     {% endif %}
   </section>
 </div>
-<p class="disclaimer">Educational explanations only. This guide is deterministic and grounded in saved application data; it is not a general-purpose chatbot or financial adviser.</p>
+<p class="disclaimer">This is financial education and hypothetical decision support, not personalized securities advice. Conversations are stored in your current session for up to eight turns. No LLM or third-party AI provider receives your financial records in this release. Do not upload real financial statements to the free classroom demo.</p>
 {% endblock %}
