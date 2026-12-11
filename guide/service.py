@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 from markets.models import Forecast
+from .glossary import find_term, educational_answer
 from money.allocation import seed_split_for_budget
 
 
@@ -21,6 +22,10 @@ def _money_context(user):
 def answer_question(user, question):
     """Explain saved Seedcast values without calculating or inventing new facts."""
     normalized = question.casefold()
+    requested_term = find_term(question)
+    if requested_term:
+        title, explanation = educational_answer(requested_term)
+        return GuideAnswer(title, explanation, ("Seedcast educational glossary",))
     profile, budget = _money_context(user)
 
     stock_pick_terms = ("which stock", "what stock", "which etf", "what etf", "should i buy", "buy or sell", "stock pick", "buy now", "sell now")
