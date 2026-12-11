@@ -109,7 +109,7 @@ class ImprovedTransactionTests(TestCase):
         self.client.force_login(self.user)
 
     def test_duplicate_import_is_idempotent(self):
-        csv = "date,description,amount\\n2026-01-03,Netflix,-15.49\\n"
+        csv = "date,description,amount\n2026-01-03,Netflix,-15.49\n"
         for _ in range(2):
             response = self.client.post(reverse("planning:transactions"), {
                 "file": SimpleUploadedFile("demo.csv", csv.encode(), content_type="text/csv")
