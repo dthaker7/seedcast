@@ -70,14 +70,17 @@ def transaction_summary(transactions):
     expenses = defaultdict(lambda: Decimal("0"))
     income = Decimal("0")
     merchants = defaultdict(set)
+    months = defaultdict(lambda: {"income": Decimal("0"), "spending": Decimal("0")})
     for tx in transactions:
         if tx.amount < 0:
             expenses[tx.category] += -tx.amount
+            months[tx.date.strftime("%Y-%m")]["spending"] += -tx.amount
             key = re.sub(r"[^a-z]+", " ", tx.description.casefold()).strip()
             if key:
                 merchants[key].add(tx.date.strftime("%Y-%m"))
         else:
             income += tx.amount
+            months[tx.date.strftime("%Y-%m")]["income"] += tx.amount
     spending = sum(expenses.values(), Decimal("0"))
     recurring = [{"name": name.title(), "months": len(months)}
                  for name, months in merchants.items() if len(months) >= 2]
@@ -89,6 +92,7 @@ def transaction_summary(transactions):
         "categories": sorted(expenses.items(), key=lambda row: -row[1]),
         "recurring": recurring[:8],
         "count": len(transactions),
+        "monthly": [{"month": month, "income": values["income"], "spending": values["spending"], "net": values["income"] - values["spending"]} for month, values in sorted(months.items(), reverse=True)],
     }
 
 
