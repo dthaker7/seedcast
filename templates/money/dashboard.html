@@ -46,7 +46,7 @@
   <section class="form-card">
     <h2>Recent snapshots</h2>
     <table>
-      <thead><tr><th>Month</th><th>Income</th><th>Expenses</th><th>Surplus</th></tr></thead>
+      <thead><tr><th>Month</th><th>Income</th><th>Expenses</th><th>Surplus</th><th>Action</th></tr></thead>
       <tbody>
       {% for budget in budgets %}
         <tr>
@@ -54,6 +54,7 @@
           <td>${{ budget.income|floatformat:2 }}</td>
           <td>${{ budget.fixed_expenses|add:budget.flexible_expenses|add:budget.debt_payments|floatformat:2 }}</td>
           <td>${{ budget.surplus|floatformat:2 }}</td>
+          <td><a href="{% url 'money:budget_edit' budget.pk %}" aria-label="Edit snapshot for {{ budget.month|date:'F Y' }}">Edit</a></td>
         </tr>
       {% endfor %}
       </tbody>
