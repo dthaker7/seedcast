@@ -130,3 +130,16 @@ The current first-draft scope is documented in
 ## Optional $0 classroom hosting
 
 A **Render Free** blueprint is provided at [`render.yaml`](render.yaml); see [`docs/FREE_TIER_DEPLOYMENT.md`](docs/FREE_TIER_DEPLOYMENT.md) for step-by-step instructions and warnings. The default web service uses **ephemeral SQLite**: any registered users, goals and budgets may disappear after restarts. It is for disposable demonstrations only, **not production or real financial data**. No paid database or persistent disk is provisioned. Use a separately approved free PostgreSQL `DATABASE_URL` if durable demo data is required. Local setup above remains the reliable reproduction path. The blueprint was deployed on December 8, 2026 at https://seedcast-classroom-demo.onrender.com.
+
+## Seedcast 2.0 foundations (development branch)
+
+The `feature/seedcast-v2-foundation` branch adds experimental features, **not yet an approved production financial-advice system**:
+
+- **Transaction Insights** (`/planning/`): authenticated 1 MB / 500-row CSV import, simple keyword categorization, per-user spending summaries and recurring-description candidates, plus owner-only deletion. Import schema: `date,description,amount,category`; ISO dates and signed cents; expenses are negative. Demo file: `data/sample_transactions_demo.csv`. Uploads are processed in memory; this app does not connect to banks or send records to external APIs. Duplicate CSV import adds duplicate transactions.
+- **Financial Time Machine** (`/planning/scenarios/`): users compare their current surplus, cash reserves and debt-interest assumptions with hypothetical monthly savings projections. Deterministic calculations, no guaranteed or model-derived returns. Adaptive educational trade-offs are explained, not prescribed.
+- **ETF Education Explorer** (`/planning/etf-guide/`): curated, dated ETF descriptions and general concepts about diversification, costs and risk. No live fund metrics, recommendations or automatic investing.
+- **Contextual Plan Guide**: grounded, rule-based spending explanations and personal financial education based on saved records. **This is not a generative AI LLM or individualized securities adviser.**
+
+After pulling this branch, run `python manage.py migrate` and `python manage.py test`. Free-tier Render default storage is ephemeral: **do not upload real financial statements, and do not share private data with classroom demo visitors.** Uploaded CSV records are saved to the same temporary database and may disappear on restart.
+
+**Not implemented:** Production bank sync, live licensed stock/ETF data feeds, calibrated modern-market forecasts, an LLM-based financial coach, and personalized securities recommendations. These require separate security, evaluation, legal, operational and cost reviews.

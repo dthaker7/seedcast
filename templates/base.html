@@ -16,6 +16,9 @@
         <a href="{% url 'money:budget_create' %}">Add snapshot</a>
         <a href="{% url 'markets:explorer' %}">Cast Explorer</a>
         <a href="{% url 'goals:list' %}">Goals</a>
+        <a href="{% url 'planning:transactions' %}">Spending Insights</a>
+        <a href="{% url 'planning:scenarios' %}">Time Machine</a>
+        <a href="{% url 'planning:etf_guide' %}">ETF Guide</a>
         <a href="{% url 'guide:home' %}">Plan Guide</a>
         <a href="{% url 'money:profile_setup' %}">Profile</a>
         <form method="post" action="{% url 'logout' %}" class="inline-form">
@@ -24,6 +27,7 @@
         </form>
       {% else %}
         <a href="{% url 'markets:explorer' %}">Cast Explorer</a>
+        <a href="{% url 'planning:etf_guide' %}">ETF Guide</a>
         <a href="{% url 'login' %}">Log in</a>
         <a href="{% url 'signup' %}">Get started</a>
       {% endif %}

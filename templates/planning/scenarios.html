@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Financial Time Machine | Seedcast{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Seedcast 2.0 preview</p><h1>Financial Time Machine</h1><p class="lede">Adjust your savings and debt priorities to compare transparent hypothetical outcomes.</p></div></div>
+<div class="split-layout">
+<section class="form-card">
+<h2>Plan your monthly surplus</h2>
+<p>Available positive surplus from your latest saved snapshot: <strong>${{ surplus|floatformat:2 }}</strong>. {% if not budget %}Create a Money Snapshot first to enable allocations.{% endif %}</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="button" type="submit">Compare scenarios</button></form>
+</section>
+<section>
+{% if result %}
+<article class="answer-card"><p class="eyebrow">Simulation results</p><h2>Your hypothetical plan</h2>
+<p>Emergency savings: <strong>${{ result.emergency }}</strong> · Extra debt payment: <strong>${{ result.debt }}</strong> · Remaining unallocated surplus: <strong>${{ result.remainder }}</strong></p>
+<p>Illustrative first-month interest reduction from extra debt payment: <strong>${{ result.monthly_interest_saved }}</strong> (ignores actual billing schedule and compounding).</p>
+<h3>Relevant educational trade-offs</h3><ul>{% for insight in education %}<li>{{ insight }}</li>{% endfor %}</ul><h3>Future savings scenarios</h3><p>Using only entered monthly contributions: <strong>${{ result.base }}</strong></p>
+<p>If the remaining surplus was also added each month: <strong>${{ result.expanded }}</strong></p>
+<p class="helptext">Both estimates assume a constant user-entered annual return and end-of-month contributions. Returns are not guaranteed.</p>
+</article>
+{% else %}
+<div class="empty-state"><h2>Explore your what-if scenario</h2><p>The calculations appear here. No securities are recommended.</p></div>
+{% endif %}
+</section>
+</div>
+<p class="disclaimer">Educational arithmetic only. These numbers are not personalized investment recommendations. No trading execution.</p>
+{% endblock %}
