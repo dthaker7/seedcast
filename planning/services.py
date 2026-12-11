@@ -70,14 +70,17 @@ def transaction_summary(transactions):
     expenses = defaultdict(lambda: Decimal("0"))
     income = Decimal("0")
     merchants = defaultdict(set)
+    months = defaultdict(lambda: {"income": Decimal("0"), "spending": Decimal("0")})
     for tx in transactions:
         if tx.amount < 0:
             expenses[tx.category] += -tx.amount
+            months[tx.date.strftime("%Y-%m")]["spending"] += -tx.amount
             key = re.sub(r"[^a-z]+", " ", tx.description.casefold()).strip()
             if key:
                 merchants[key].add(tx.date.strftime("%Y-%m"))
         else:
             income += tx.amount
+            months[tx.date.strftime("%Y-%m")]["income"] += tx.amount
     spending = sum(expenses.values(), Decimal("0"))
     recurring = [{"name": name.title(), "months": len(months)}
                  for name, months in merchants.items() if len(months) >= 2]
@@ -89,6 +92,7 @@ def transaction_summary(transactions):
         "categories": sorted(expenses.items(), key=lambda row: -row[1]),
         "recurring": recurring[:8],
         "count": len(transactions),
+        "monthly": [{"month": month, "income": values["income"], "spending": values["spending"], "net": values["income"] - values["spending"]} for month, values in sorted(months.items(), reverse=True)],
     }
 
 
@@ -103,15 +107,22 @@ def scenario_projection(start, contribution, months, annual_return):
 def compare_scenarios(data, surplus):
     emergency = data["emergency_allocation"]
     debt = data["extra_debt_payment"]
-    if emergency + debt > surplus:
+    shock = data.get("monthly_expense_shock") or Decimal("0")
+    available = max(Decimal("0"), surplus - shock)
+    if emergency + debt > available:
         raise ValueError("Emergency plus extra debt allocation exceeds your monthly surplus.")
-    remainder = surplus - emergency - debt
+    remainder = available - emergency - debt
     monthly_interest_saved = (debt * data["debt_apr"] / Decimal("1200")).quantize(Decimal("0.01"))
     base = scenario_projection(data["current_savings"], data["monthly_goal_savings"],
                                data["months"], data["annual_return"])
     expanded = scenario_projection(data["current_savings"], data["monthly_goal_savings"] + remainder,
                                    data["months"], data["annual_return"])
-    return {"emergency": emergency, "debt": debt, "remainder": remainder,
+    inflation = data.get("inflation_rate") or Decimal("0")
+    inflation_factor = (Decimal("1") + inflation / Decimal("100")) ** (Decimal(data["months"]) / Decimal("12"))
+    real_value = (expanded / inflation_factor).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    return {"emergency": emergency, "debt": debt, "remainder": remainder, "shock": shock,
+            "available": available, "inflation": inflation,
+            "expanded_in_today_dollars": real_value,
             "monthly_interest_saved": monthly_interest_saved, "base": base, "expanded": expanded}
 
 

@@ -19,5 +19,19 @@ class PlanningForm(forms.Form):
     current_savings = forms.DecimalField(min_value=0, max_digits=12, decimal_places=2, initial=0)
     monthly_goal_savings = forms.DecimalField(min_value=0, max_digits=12, decimal_places=2, initial=100)
     months = forms.IntegerField(min_value=1, max_value=120, initial=12)
+    monthly_expense_shock = forms.DecimalField(min_value=0, max_digits=10, decimal_places=2, initial=0, required=False,
+                                               help_text="Optional unexpected expense to subtract from the monthly surplus.")
+    inflation_rate = forms.DecimalField(min_value=0, max_value=30, max_digits=5, decimal_places=2, initial=2, required=False,
+                                       help_text="Illustrative annual inflation assumption for purchasing-power comparison.")
     annual_return = forms.DecimalField(min_value=-30, max_value=30, max_digits=5, decimal_places=2, initial=0,
                                        help_text="Scenario assumption, not an AI market forecast.")
+
+
+class TransactionCategoryForm(forms.Form):
+    category = forms.ChoiceField(choices=[
+        ("Groceries", "Groceries"), ("Dining", "Dining"),
+        ("Transport", "Transport"), ("Housing", "Housing"),
+        ("Utilities", "Utilities"), ("Subscriptions", "Subscriptions"),
+        ("Healthcare", "Healthcare"), ("Education", "Education"),
+        ("Other", "Other"), ("Income", "Income"),
+    ])

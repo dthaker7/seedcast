@@ -8,6 +8,19 @@
 <li><strong>Costs:</strong> Fund expense ratios and trading costs affect returns. Verify current figures using the issuer's official fund documents.</li>
 <li><strong>Time horizon:</strong> Short-term needs and longer-term investing generally involve different liquidity and risk trade-offs.</li>
 </ul></section>
+<section class="form-card">
+<h2>Compare two curated ETFs</h2>
+<form method="get">
+<label for="left-etf">First fund</label><select id="left-etf" name="left" required>{% for asset in etfs %}<option value="{{ asset.ticker }}">{{ asset.ticker }} — {{ asset.name }}</option>{% endfor %}</select>
+<label for="right-etf">Second fund</label><select id="right-etf" name="right" required>{% for asset in etfs %}<option value="{{ asset.ticker }}">{{ asset.ticker }} — {{ asset.name }}</option>{% endfor %}</select>
+<button type="submit" class="button">Compare educational profiles</button>
+</form>
+{% if comparison %}
+<div class="split-layout">
+{% for asset in comparison %}<article><h3>{{ asset.ticker }} — {{ asset.name }}</h3><p><strong>Broad category:</strong> {{ asset.sector }}</p><p>{{ asset.description }}</p><p class="helptext">Compare holdings, diversification, fees, historical risk and disclosures with the fund issuer. No current values are imported here.</p></article>{% endfor %}
+</div>
+{% endif %}
+</section>
 <div class="card-grid">
 {% for asset in etfs %}<article class="form-card"><p class="eyebrow">{{ asset.sector }}</p><h2>{{ asset.ticker }} — {{ asset.name }}</h2><p>{{ asset.description }}</p><a href="{% url 'markets:asset_detail' asset.ticker %}">View archived market data and forecast availability</a></article>
 {% empty %}<p>No curated ETFs loaded. Run the documented demo data command.</p>{% endfor %}
