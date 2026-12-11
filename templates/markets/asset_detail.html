@@ -44,7 +44,7 @@
   <h2>Trend-based growth estimate (21 trading sessions)</h2>
   <p>This is a close-only educational adaptation inspired by our TradingView swing indicator—not the exact Pine Script strategy. It uses EMA20, EMA50, EMA200, RSI14 (Wilder), and 20-session momentum. TradingView's original Supertrend, ATR stops, volume, and pivot logic require additional OHLC data and are <strong>not</strong> replicated here.</p>
   {% if growth_study %}
-    <p class="helptext">Source: Seedcast's previously imported historical close bars · {{ growth_study.first_date }} through <strong>{{ growth_study.as_of }}</strong> · {{ growth_study.bars }} observations. <strong>Not a live quote.</strong></p>
+    <p class="helptext">Source: Seedcast's previously imported historical close bars · {{ growth_study.first_date|date:"Y-m-d" }} through <strong>{{ growth_study.as_of|date:"Y-m-d" }}</strong> · {{ growth_study.bars }} observations. <strong>Not a live quote.</strong></p>
     <div class="card-grid">
       <article class="card"><h3>Latest trend status</h3><p class="metric">{{ growth_study.trend }}</p></article>
       <article class="card"><h3>RSI (14)</h3><p class="metric">{{ growth_study.rsi14|floatformat:1 }}</p></article>
@@ -57,7 +57,7 @@
         <article class="card"><h3>Illustrative historical-price projection</h3><p class="metric">${{ growth_study.projected_close|floatformat:2 }}</p></article>
       </div>
       <p>From <strong>{{ growth_study.sample_size }} non-overlapping historical matches</strong> completing their entire 21-session holding window, {{ growth_study.positive_fraction|floatformat:2 }} of the outcomes were positive as a fraction. The projection applies their median percentage return to the <strong>last saved historical close</strong> (${{ growth_study.latest_close|floatformat:2 }}), <strong>not today's share price</strong>.</p>
-      <p class="helptext">Matched periods observed from {{ growth_study.sample_from }} through {{ growth_study.sample_to }}. This is a historical conditional estimate, <strong>not independently out-of-sample validated</strong>. Reported percentiles describe matched past outcomes—not statistical confidence limits.</p>
+      <p class="helptext">Matched periods observed from {{ growth_study.sample_from|date:"Y-m-d" }} through {{ growth_study.sample_to|date:"Y-m-d" }}. This is a historical conditional estimate, <strong>not independently out-of-sample validated</strong>. Reported percentiles describe matched past outcomes—not statistical confidence limits.</p>
     {% else %}
       <p class="message">No growth estimate is shown: the latest saved close does not meet the strict bullish trend filter, or fewer than three independent historical examples satisfy the filter. Seedcast will not invent a positive return.</p>
       <p class="helptext">Historical completed trend matches found: {{ growth_study.sample_size }}. The model is intentionally conservative about when it produces an illustrative estimate.</p>
