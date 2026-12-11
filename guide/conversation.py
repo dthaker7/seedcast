@@ -5,6 +5,7 @@ rule-based guide and the signed-in user's own saved data. Session history is
 bounded and isolated by user ID, and can be cleared explicitly.
 """
 from .service import GuideAnswer, answer_question
+from .glossary import find_term, educational_answer
 from .gemini import configured as gemini_configured, explain_with_gemini, GeminiError, DAILY_SESSION_LIMIT
 from django.utils import timezone
 
@@ -66,7 +67,7 @@ def _resolve_followup(question, history):
         return question
     if any(term in normalized for term in SECURITY_PICK_TERMS):
         return question
-    if _topic(normalized):
+    if _topic(normalized) or find_term(question):
         return question
     if normalized not in FOLLOW_UP_PHRASES:
         return question
@@ -86,10 +87,20 @@ def answer_in_conversation(user, session, question, use_gemini=False):
     history = history_for_user(session, user)
     actual_prompt = _resolve_followup(question, history)
     answer = answer_question(user, actual_prompt)
-    topic = _topic(actual_prompt)
+    term_key = find_term(actual_prompt)
+    topic = "glossary:" + term_key if term_key else _topic(actual_prompt)
     normalized = question.casefold().strip().rstrip("?.!")
     if history and normalized in ("why", "how so", "explain more", "tell me more"):
         previous = history[-1].get("topic")
+        if isinstance(previous, str) and previous.startswith("glossary:"):
+            key = previous.split(":", 1)[1]
+            title, explanation = educational_answer(key)
+            answer = GuideAnswer(
+                "More about " + title,
+                explanation + " You can also explore related terms in the Financial Glossary.",
+                ("Seedcast educational glossary",),
+            )
+            topic = previous
         if previous == "surplus":
             profile = getattr(user, "financial_profile", None)
             budget = profile.monthly_budgets.first() if profile else None
