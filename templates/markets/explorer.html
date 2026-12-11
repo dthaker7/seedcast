@@ -5,6 +5,10 @@
 <div class="page-heading">
   <div><p class="eyebrow">Cast Explorer</p><h1>Explore assets and saved forecasts</h1><p class="lede">Browse assets and open third-party market charts on each ticker page. Seedcast's own historical prices and experimental forecasts remain dated and separate.</p></div>
 </div>
+<section class="form-card wide"><h2>Paper Portfolio Lab</h2>
+<p>Build a hypothetical portfolio of two or three curated ETFs, choose your own weights and assumed returns, and stress-test the results. No account balance, quote feed, or trading required.</p>
+<a class="button" href="{% url 'markets:paper_portfolio' %}">Explore paper portfolio scenarios</a>
+</section>
 <section class="card-grid">
   <article class="card"><h2>Curated assets</h2><p class="metric">{{ assets|length }}</p></article>
   <article class="card"><h2>Cached price rows</h2><p class="metric">{{ price_count }}</p></article>
