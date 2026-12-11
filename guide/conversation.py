@@ -4,7 +4,7 @@ This is not a generative language model. Every response uses the existing
 rule-based guide and the signed-in user's own saved data. Session history is
 bounded and isolated by user ID, and can be cleared explicitly.
 """
-from .service import answer_question
+from .service import GuideAnswer, answer_question
 
 MAX_TURNS = 8
 
@@ -85,6 +85,42 @@ def answer_in_conversation(user, session, question):
     actual_prompt = _resolve_followup(question, history)
     answer = answer_question(user, actual_prompt)
     topic = _topic(actual_prompt)
+    normalized = question.casefold().strip().rstrip("?.!")
+    if history and normalized in ("why", "how so", "explain more", "tell me more"):
+        previous = history[-1].get("topic")
+        if previous == "surplus":
+            profile = getattr(user, "financial_profile", None)
+            budget = profile.monthly_budgets.first() if profile else None
+            if budget:
+                answer = GuideAnswer(
+                    "How your surplus is calculated",
+                    (
+                        f"Income (USD {budget.income:,.2f}) minus fixed expenses "
+                        f"(USD {budget.fixed_expenses:,.2f}), flexible expenses "
+                        f"(USD {budget.flexible_expenses:,.2f}), and debt payments "
+                        f"(USD {budget.debt_payments:,.2f}) equals monthly surplus "
+                        f"(USD {budget.surplus:,.2f}). These figures come from your "
+                        "latest saved monthly budget."
+                    ),
+                    ("Latest saved MonthlyBudget", "Surplus arithmetic: income minus all expenses"),
+                )
+                topic = "surplus"
+        elif previous == "split":
+            profile = getattr(user, "financial_profile", None)
+            budget = profile.monthly_budgets.first() if profile else None
+            if profile and budget:
+                from money.allocation import seed_split_for_budget
+                split = seed_split_for_budget(profile, budget)
+                if split.has_split:
+                    reasons = "; ".join(bucket.reason for bucket in split.buckets)
+                    answer = GuideAnswer(
+                        "Why your Seed Split looks this way",
+                        f"Your surplus is USD {split.surplus:,.2f}. {reasons} "
+                        "These percentages are fixed educational rules, not a learned model.",
+                        ("Latest saved FinancialProfile", "Latest saved MonthlyBudget",
+                         "Seed Split rule explanations"),
+                    )
+                    topic = "split"
     # For unsupported requests, do not incorrectly claim to know the topic.
     if answer.refused:
         topic = None
