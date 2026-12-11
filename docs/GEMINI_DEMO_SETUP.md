@@ -13,9 +13,9 @@ in friendly language **only after the user checks an opt-in box for that request
    - `SEEDCAST_GEMINI_ENABLED=true`
    - `SEEDCAST_GEMINI_DEMO_ONLY=true`
    - `GEMINI_API_KEY=<your key>`
-   - `GEMINI_MODEL=gemini-2.5-flash-lite` (default; if unavailable, first
+   - `GEMINI_MODEL=gemini-3.5-flash-lite` (default; if unavailable, first
      verify eligibility for a currently supported model from the allowlist:
-     `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite-preview`).
+     `gemini-2.5-flash-lite` (legacy, may be unavailable), `gemini-3.1-flash-lite-preview` (verify availability)).
 3. Start Django, sign in with an account containing **synthetic records**, open
    `/guide/`, and ask "What is my surplus?". Check the Gemini box for the
    specific request.
