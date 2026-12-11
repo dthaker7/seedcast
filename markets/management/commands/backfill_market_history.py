@@ -36,8 +36,8 @@ class Command(BaseCommand):
             except MarketDataError as exc:
                 raise CommandError(f"Data import failed for {symbol}: {exc}") from exc
 
-            if not bars or bars[-1][0] < date(2026, 12, 1):
-                raise CommandError(f"{symbol}: source history does not reach December 2026.")
+            if not bars or bars[-1][0] != END:
+                raise CommandError(f"{symbol}: source history does not contain a December 10, 2026 closing bar.")
             current = set(PriceBar.objects.filter(
                 asset=asset, date__in=[bar[0] for bar in bars]
             ).values_list("date", flat=True))
