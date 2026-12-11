@@ -7,6 +7,38 @@
   <a class="button secondary" href="{% url 'markets:explorer' %}">Back to explorer</a>
 </div>
 {% if asset.description %}<p>{{ asset.description }}</p>{% endif %}
+{% if tradingview_symbol %}
+<section class="form-card wide">
+  <p class="eyebrow">Hosted market chart — TradingView</p>
+  <h2>Explore {{ asset.ticker }} market prices</h2>
+  <p class="helptext">TradingView controls its chart updates. Prices may be live, delayed or end-of-day according to exchange permissions. This chart is entirely separate from Seedcast's historical ML experiment.</p>
+  <div class="tradingview-widget-container" style="height:430px;width:100%;max-width:100%">
+    <div class="tradingview-widget-container__widget" style="height:calc(100% - 32px);width:100%"></div>
+    <div class="tradingview-widget-copyright">
+      <a href="https://www.tradingview.com/" rel="noopener noreferrer" target="_blank">Market charts by TradingView</a>
+    </div>
+    <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+    {
+      "autosize": true,
+      "symbol": "{{ tradingview_symbol }}",
+      "interval": "D",
+      "timezone": "America/New_York",
+      "theme": "light",
+      "style": "1",
+      "locale": "en",
+      "allow_symbol_change": false,
+      "hide_top_toolbar": false,
+      "hide_side_toolbar": false,
+      "save_image": false,
+      "withdateranges": true,
+      "calendar": false,
+      "support_host": "https://www.tradingview.com"
+    }
+    </script>
+  </div>
+  <p class="helptext">This is a third-party embed. It does not send current quote data to Seedcast or update the historical model.</p>
+</section>
+{% endif %}
 {% if forecast and forecast.is_computed %}
   <section class="card-grid">
     <article class="card highlight"><h2>Expected return ({{ forecast.horizon_trading_days }} trading days)</h2><p class="metric">{{ forecast.expected_return|pct }}</p></article>
