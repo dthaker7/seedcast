@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Delete account | Seedcast{% endblock %}
+{% block content %}
+<section class="form-card">
+<h1>Delete your Seedcast account</h1>
+<p>This permanently deletes the account and its associated profile, budgets, goals, and transaction records from the active database. Backups, exported files and data previously sent to third-party providers cannot be recalled. If you connected a fake Plaid Sandbox bank, disconnect it in Spending Insights first.</p>
+<form method="post">
+{% csrf_token %}
+<p><label for="password">Current password</label><input id="password" name="password" type="password" autocomplete="current-password" required></p>
+<p><label for="confirmation">Type DELETE to confirm</label><input id="confirmation" name="confirmation" type="text" autocomplete="off" required></p>
+<button class="button" type="submit">Permanently delete my account</button>
+</form>
+</section>
+{% endblock %}

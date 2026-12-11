@@ -1,6 +1,8 @@
 from django.contrib import messages
-from django.contrib.auth import login
+from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import AuthenticationForm
+from django.http import HttpResponseForbidden
 from django.db import transaction
 from django.views.decorators.http import require_POST
 
@@ -107,3 +109,33 @@ def load_demo_data(request):
     else:
         messages.info(request, "Demo setup skipped because this account already has records.")
     return redirect("money:dashboard")
+
+
+def privacy_notice(request):
+    """Public, readable notice for users before entering demo values."""
+    return render(request, "money/privacy_notice.html")
+
+
+@login_required
+def delete_account(request):
+    """Permanently erase locally stored account-linked demo records after reauthentication.
+
+    Do not delete a still-linked Sandbox item: require unlinking at provider first.
+    This is not a guarantee of removal from provider backups or Gemini.
+    """
+    from planning.models import SandboxBankConnection
+    if request.method == "POST":
+        if SandboxBankConnection.objects.filter(user=request.user).exists():
+            messages.error(request, "Disconnect the simulated bank first from Spending Insights.")
+            return redirect("account_delete")
+        confirmation = request.POST.get("confirmation", "")
+        password = request.POST.get("password", "")
+        if confirmation != "DELETE" or not request.user.check_password(password):
+            messages.error(request, "Enter your current password and type DELETE exactly.")
+            return redirect("account_delete")
+        user = request.user
+        logout(request)
+        user.delete()  # Cascades to financial profile, budgets, goals, transactions.
+        messages.success(request, "Your Seedcast account and associated active database records were deleted.")
+        return redirect("landing")
+    return render(request, "money/delete_account.html")

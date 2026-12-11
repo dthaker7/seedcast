@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Demo data and privacy | Seedcast{% endblock %}
+{% block content %}
+<section class="form-card wide">
+<h1>Seedcast demo data and privacy</h1>
+<p><strong>This is a classroom research prototype, not a service for real personal financial records.</strong> Use only fictional information. Authentication and HTTPS are enabled, but this website has not undergone a production security audit. No guarantee of confidentiality or availability is offered for sensitive records.</p>
+<h2>What this demo stores</h2>
+<p>Your username, email, password hash, financial profile, monthly budgets, goal scenarios, and any transactions you import are stored in Seedcast's database. Data is associated with your account. Operators who administer the database may be able to access stored records. Never submit account numbers, card numbers, bank passwords, identity documents, real financial statements, or confidential financial information.</p>
+<h2>External services</h2>
+<p>The application runs on Render and uses Neon PostgreSQL. Market charts are provided directly by TradingView, and data shown there is governed by that service. If you explicitly opt in to Gemini for a question, your question and Seedcast's explanation (potentially containing financial figures) are sent to Google. Do not use Gemini with personal data. The optional Plaid integration is Sandbox-only and uses fake accounts.</p>
+<h2>Your controls</h2>
+<p>From Spending Insights you can export or remove manually imported transactions. From the Delete account page you can permanently delete your account and its associated records in the active Seedcast database after confirming your password. This does not guarantee removal from database backups, infrastructure logs, previously downloaded exports, or third-party providers. To remove Sandbox data, first disconnect the simulated bank.</p>
+<p>Do not treat the app as a regulated banking service, fiduciary adviser, or secure vault. For demonstrations, use the built-in fictional starter data.</p>
+</section>
+{% endblock %}
