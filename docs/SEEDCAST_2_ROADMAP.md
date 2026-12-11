@@ -35,3 +35,11 @@ Do not describe all six Seedcast 2.0 features as investor-ready. They are being 
 - Adaptive Seed Split now compares three educational allocations (current rules, liquidity buffer, debt-cost scenario), chosen based on saved emergency-fund months and optional debt APR; no investments are ranked, and all calculated buckets sum to the exact positive monthly surplus.
 - Financial Time Machine includes intermediate monthly savings checkpoints and a plain-language table comparing the base and expanded contribution scenarios. All returns remain user assumptions, not AI predictions.
 - Automated invariants cover exact surplus conservation, absence of debt allocations when debt is absent, and timeline start/end consistency.
+
+## Financial Coach conversation preview
+
+The existing `/guide/` Plan Guide now supports an eight-turn conversation stored in the user's Django session. The history is keyed to the authenticated user, limited to short questions and grounded response details, and can be removed via a POST-only clear action. Vague follow-ups such as "Why?" are resolved to the most recent supported topic; unknown requests receive a scope-limited response. Investment-pick requests are never transformed into an innocuous past question. Each response retains its source records or rules.
+
+**Transparency:** this is a deterministic, rule-driven educational conversation experience. It is **not a generative AI Financial Coach**, does not provide live market forecasts or personalized stock picks, and does not send user data to an external model. Generative AI remains a separate gated integration requiring provider choice, user-approved API spend, privacy design, output evaluation and prompt-injection testing.
+
+Automated tests cover history length, follow-up routing, user isolation, explicit clear action, unsupported questions, HTML escaping and investment-pick refusals.
