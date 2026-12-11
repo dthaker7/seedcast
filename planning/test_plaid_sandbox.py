@@ -95,3 +95,25 @@ class SandboxTests(TestCase):
     def test_api_whitelists_sandbox_endpoints(self):
         with self.assertRaises(plaid_client.PlaidSandboxError):
             plaid_client.request("/accounts/balance/get", {})
+
+    def test_sync_endpoint_creates_only_owned_sandbox_records(self):
+        SandboxBankConnection.objects.create(
+            user=self.user, item_id="sandbox-item-sync",
+            encrypted_access_token=encrypt_access_token("access-sandbox-sync"))
+        sample = {"transaction_id": "sync-tx-123", "date": "2026-01-15",
+                  "name": "Grocery sample", "amount": 24.50, "pending": False}
+        with patch.object(plaid_client, "transaction_updates", return_value=([sample], [], [], "cursor-new")):
+            response = self.client.post(reverse("planning:sandbox_sync"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["added"], 1)
+        row = Transaction.objects.get(user=self.user)
+        self.assertEqual(row.amount, Decimal("-24.50"))
+        self.assertFalse(Transaction.objects.filter(user=self.other).exists())
+
+    def test_nonfinite_provider_amount_is_rejected(self):
+        from .plaid_sync import normalize_provider_transaction
+        with self.assertRaises(ValueError):
+            normalize_provider_transaction({
+                "transaction_id": "x-1", "date": "2026-01-01", "name": "Demo",
+                "amount": "NaN", "pending": False
+            })
