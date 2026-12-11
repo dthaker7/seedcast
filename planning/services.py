@@ -82,6 +82,11 @@ def transaction_summary(transactions):
             income += tx.amount
             months[tx.date.strftime("%Y-%m")]["income"] += tx.amount
     spending = sum(expenses.values(), Decimal("0"))
+    category_shares = [
+        {"name": name, "amount": amount,
+         "percent": (amount / spending * Decimal("100")).quantize(Decimal("0.1")) if spending else Decimal("0")}
+        for name, amount in sorted(expenses.items(), key=lambda item: -item[1])
+    ]
     recurring = [{"name": name.title(), "months": len(months)}
                  for name, months in merchants.items() if len(months) >= 2]
     recurring.sort(key=lambda row: (-row["months"], row["name"]))
@@ -90,6 +95,7 @@ def transaction_summary(transactions):
         "spending": spending,
         "net": income - spending,
         "categories": sorted(expenses.items(), key=lambda row: -row[1]),
+        "category_shares": category_shares,
         "recurring": recurring[:8],
         "count": len(transactions),
         "monthly": [{"month": month, "income": values["income"], "spending": values["spending"], "net": values["income"] - values["spending"]} for month, values in sorted(months.items(), reverse=True)],

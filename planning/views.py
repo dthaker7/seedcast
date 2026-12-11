@@ -1,10 +1,11 @@
+import csv
 import json
 from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -54,6 +55,36 @@ def transactions(request):
         "plaid_enabled": plaid_configured(),
         "sandbox_connected": SandboxBankConnection.objects.filter(user=request.user).exists(),
     })
+
+
+@login_required
+def export_transactions(request):
+    """Download the current user's sample records, protecting CSV spreadsheet readers."""
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = 'attachment; filename="seedcast-transactions.csv"'
+    response["Cache-Control"] = "no-store"
+    response["X-Content-Type-Options"] = "nosniff"
+    writer = csv.writer(response)
+    writer.writerow(["date", "description", "amount", "category"])
+    for row in Transaction.objects.filter(user=request.user).iterator():
+        description = row.description
+        # A spreadsheet can execute formula-like CSV cells. Prefix a quote
+        # so downloaded user/provider descriptions are always text.
+        if description.lstrip().startswith(("=", "+", "-", "@", "\\t", "\\r", "\\n")):
+            description = "'" + description
+        writer.writerow([row.date.isoformat(), description, str(row.amount), row.category])
+    return response
+
+
+@login_required
+@require_POST
+def clear_csv_transactions(request):
+    """Remove manual imports only. Never silently orphan a linked sandbox bank."""
+    count, _ = Transaction.objects.filter(
+        user=request.user, sandbox_source__isnull=True
+    ).delete()
+    messages.success(request, f"Removed {count} locally imported sample transactions.")
+    return redirect("planning:transactions")
 
 
 @login_required
