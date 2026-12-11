@@ -1,4 +1,7 @@
 import json
+import os
+
+from django.core.cache import cache
 from decimal import Decimal
 from django.utils import timezone
 
@@ -10,6 +13,7 @@ from django.views.decorators.http import require_GET
 
 from .models import Forecast, MarketAsset, PriceBar
 from .growth_indicator import analyze_growth_history
+from .market_data_provider import fetch_quote, MarketDataError, ALLOWED_SYMBOLS
 from .portfolio import simulate_portfolio
 from .portfolio_forms import PaperPortfolioForm
 
@@ -167,6 +171,37 @@ def api_forecast(request, ticker):
     payload["units"] = "Returns are decimals: 0.01 means 1%."
     payload["disclaimer"] = DISCLAIMER
     return JsonResponse(payload)
+
+
+@require_GET
+def api_live_quote(request, ticker):
+    """Licensed-only provider quote, cached for fifteen minutes.
+
+    This endpoint never leaks a provider key and does not create daily PriceBar
+    rows from incomplete intraday quotes.
+    """
+    symbol = ticker.strip().upper()
+    if symbol not in ALLOWED_SYMBOLS or not MarketAsset.objects.filter(
+        ticker=symbol, is_active=True
+    ).exists():
+        return JsonResponse({"error": "Unknown approved symbol."}, status=404)
+    if (os.getenv("TWELVEDATA_API_ENABLED", "").lower() != "true"
+            or os.getenv("SEEDCAST_MARKET_PUBLIC_DISPLAY_LICENSED", "").lower() != "true"):
+        return JsonResponse({"status": "disabled",
+                             "message": "Licensed live market quotes are not enabled."},
+                            status=503)
+    key = "seedcast:provider:quote:v1:" + symbol
+    quote = cache.get(key)
+    if quote is None:
+        try:
+            quote = fetch_quote(symbol)
+        except MarketDataError:
+            return JsonResponse({"status": "unavailable",
+                                 "message": "Market quote is unavailable."}, status=503)
+        cache.set(key, quote, 900)
+    response = JsonResponse(quote)
+    response["Cache-Control"] = "private, max-age=60"
+    return response
 
 
 def paper_portfolio(request):
