@@ -21,6 +21,7 @@
         <a href="{% url 'planning:etf_guide' %}">ETF Guide</a>
         <a href="{% url 'guide:home' %}">Plan Guide</a>
         <a href="{% url 'money:profile_setup' %}">Profile</a>
+        <a href="{% url 'account_delete' %}">Delete account</a>
         <form method="post" action="{% url 'logout' %}" class="inline-form">
           {% csrf_token %}
           <button class="link-button" type="submit">Log out</button>
@@ -33,6 +34,10 @@
       {% endif %}
     </nav>
   </header>
+  <aside role="note" aria-label="Data safety notice" style="margin:0 auto;padding:0.9rem 1.2rem;background:#fff3cd;color:#5c4000;border:2px solid #c88d00;max-width:1100px;border-radius:0.5rem;">
+    <strong>DEMO ONLY — DO NOT ENTER REAL FINANCIAL OR BANK INFORMATION.</strong>
+    Use fictional income, savings, debt, and transaction amounts. This research prototype has not completed a production security assessment. <a href="{% url 'privacy_notice' %}">How demo data is handled</a>.
+  </aside>
   <main class="container">
     {% for message in messages %}<p class="message">{{ message }}</p>{% endfor %}
     {% block content %}{% endblock %}
