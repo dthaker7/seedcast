@@ -29,3 +29,9 @@ The app remains an educational prototype. A component being included in source c
 - Deployment: render health checks, migrations, automated/smoke tests and demo-account-only use.
 
 Do not describe all six Seedcast 2.0 features as investor-ready. They are being implemented in incremental, independently testable stages.
+
+## Added self-service planning improvements (December 10, 2026)
+
+- Adaptive Seed Split now compares three educational allocations (current rules, liquidity buffer, debt-cost scenario), chosen based on saved emergency-fund months and optional debt APR; no investments are ranked, and all calculated buckets sum to the exact positive monthly surplus.
+- Financial Time Machine includes intermediate monthly savings checkpoints and a plain-language table comparing the base and expanded contribution scenarios. All returns remain user assumptions, not AI predictions.
+- Automated invariants cover exact surplus conservation, absence of debt allocations when debt is absent, and timeline start/end consistency.
