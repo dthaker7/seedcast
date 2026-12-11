@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}ETF Education | Seedcast{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Seedcast 2.0 preview</p><h1>Investment Education Explorer</h1><p class="lede">Compare general investment concepts using curated ETF descriptions, not real-time prices or personalized buying advice.</p></div></div>
+<section class="form-card"><h2>Understanding the trade-offs</h2><ul>
+<li><strong>Diversification:</strong> Broad-market funds spread exposure across many issuers; narrow sector funds concentrate risk.</li>
+<li><strong>Risk:</strong> Stocks can lose value, while bonds also carry interest-rate and credit risk.</li>
+<li><strong>Costs:</strong> Fund expense ratios and trading costs affect returns. Verify current figures using the issuer's official fund documents.</li>
+<li><strong>Time horizon:</strong> Short-term needs and longer-term investing generally involve different liquidity and risk trade-offs.</li>
+</ul></section>
+<div class="card-grid">
+{% for asset in etfs %}<article class="form-card"><p class="eyebrow">{{ asset.sector }}</p><h2>{{ asset.ticker }} — {{ asset.name }}</h2><p>{{ asset.description }}</p><a href="{% url 'markets:asset_detail' asset.ticker %}">View archived market data and forecast availability</a></article>
+{% empty %}<p>No curated ETFs loaded. Run the documented demo data command.</p>{% endfor %}
+</div>
+<p class="disclaimer">This page does not rank or recommend securities. Descriptions are educational and may not reflect current fund composition. Confirm expenses and disclosures with issuers before making decisions.</p>
+{% endblock %}
