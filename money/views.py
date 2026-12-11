@@ -1,6 +1,10 @@
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
+from django.views.decorators.http import require_POST
+
+from .demo_data import demo_data_available, load_synthetic_demo_for_user
 from django.shortcuts import redirect, render
 
 from .allocation import seed_split_for_budget
@@ -71,6 +75,18 @@ def dashboard(request):
             "latest_budget": latest_budget,
             "seed_split": seed_split,
             "health_score": health_score,
+            "demo_data_available": demo_data_available(request.user),
         },
     )
 
+
+
+@login_required
+@require_POST
+def load_demo_data(request):
+    """Account owner explicitly requests disposable, synthetic example records."""
+    if load_synthetic_demo_for_user(request.user):
+        messages.success(request, "Synthetic demo records loaded. All figures are fictional.")
+    else:
+        messages.info(request, "Demo setup skipped because this account already has records.")
+    return redirect("money:dashboard")
