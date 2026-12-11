@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 
 import dj_database_url
+from .database_security import secure_database_configuration
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -67,10 +68,10 @@ ASGI_APPLICATION = "config.asgi.application"
 # SQLite is for local development or a disposable free-tier classroom demo only.
 # Set DATABASE_URL to use a durable, separately managed PostgreSQL database.
 DATABASES = {
-    "default": dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-        conn_max_age=0,
-        conn_health_checks=True,
+    "default": secure_database_configuration(
+        os.getenv("DATABASE_URL"),
+        debug=DEBUG,
+        base_dir=BASE_DIR,
     )
 }
 
@@ -103,6 +104,11 @@ if not DEBUG:
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SECURE_REFERRER_POLICY = "same-origin"
     X_FRAME_OPTIONS = "DENY"
+    SECURE_HSTS_SECONDS = 3600
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+    SECURE_HSTS_PRELOAD = False
+    SESSION_COOKIE_HTTPONLY = True
+    CSRF_COOKIE_HTTPONLY = True
 STATICFILES_DIRS = [BASE_DIR / "static"]
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
