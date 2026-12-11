@@ -10,6 +10,8 @@ urlpatterns = [
     path("sandbox-bank/exchange/", views.sandbox_exchange, name="sandbox_exchange"),
     path("sandbox-bank/sync/", views.sandbox_sync, name="sandbox_sync"),
     path("sandbox-bank/disconnect/", views.sandbox_disconnect, name="sandbox_disconnect"),
+    path("transactions/export/", views.export_transactions, name="export_transactions"),
+    path("transactions/clear-csv/", views.clear_csv_transactions, name="clear_csv_transactions"),
     path("transactions/<int:pk>/category/", views.update_category, name="update_category"),
     path("transactions/<int:pk>/delete/", views.delete_transaction, name="delete_transaction"),
 ]
