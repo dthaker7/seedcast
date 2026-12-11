@@ -82,4 +82,4 @@ class CoachConversationTests(TestCase):
         response = self.ask("Why?")
         self.assertContains(response, "Why your Seed Split looks this way")
         self.assertContains(response, "fixed educational rules")
-        self.assertContains(response, "1 months saved")
+        self.assertContains(response, "1.0 months saved")
