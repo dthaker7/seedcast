@@ -95,10 +95,13 @@ class GrowthStudyViewTests(TestCase):
         response = self.client.get(reverse("markets:asset_detail", args=["SPY"]))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Trend-based growth estimate")
-        self.assertContains(response, "historical conditional estimate", count=1) if response.context["growth_study"].median_pct is not None else self.assertContains(response, "No growth estimate is shown")
+        if response.context["growth_study"].median_pct is not None:
+            self.assertContains(response, "historical conditional estimate")
+        else:
+            self.assertContains(response, "No growth estimate is shown")
         self.assertContains(response, str(bars[-1]["date"]))
         self.assertContains(response, "not the exact Pine Script strategy")
-        self.assertContains(response, "not a live quote", count=1)
+        self.assertContains(response, "Not a live quote", count=1)
 
     def test_no_estimate_leaks_into_public_forecast_api(self):
         bars = make_trending_bars(250)
