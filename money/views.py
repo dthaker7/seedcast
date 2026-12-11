@@ -5,12 +5,12 @@ from django.db import transaction
 from django.views.decorators.http import require_POST
 
 from .demo_data import demo_data_available, load_synthetic_demo_for_user
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 
 from .allocation import seed_split_for_budget
 from .forms import FinancialProfileForm, MonthlyBudgetForm, SignUpForm
 from .health import financial_health_score
-from .models import FinancialProfile
+from .models import FinancialProfile, MonthlyBudget
 
 
 def landing(request):
@@ -57,6 +57,23 @@ def budget_create(request):
     else:
         form = MonthlyBudgetForm(profile=profile)
     return render(request, "money/budget_form.html", {"form": form})
+
+
+@login_required
+def budget_edit(request, pk):
+    """Edit a past snapshot belonging strictly to the signed-in user."""
+    budget = get_object_or_404(MonthlyBudget, pk=pk, profile__user=request.user)
+    if request.method == "POST":
+        form = MonthlyBudgetForm(request.POST, instance=budget, profile=budget.profile)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Money snapshot updated.")
+            return redirect("money:dashboard")
+    else:
+        form = MonthlyBudgetForm(instance=budget, profile=budget.profile)
+    return render(request, "money/budget_form.html", {
+        "form": form, "editing": True, "budget": budget,
+    })
 
 
 @login_required
