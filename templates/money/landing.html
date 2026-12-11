@@ -1,21 +1,26 @@
 {% extends "base.html" %}
-{% block title %}Seedcast | Understand your leftover money{% endblock %}
+{% block title %}Seedcast | Your money, made clearer{% endblock %}
 {% block content %}
-<section class="hero">
-  <p class="eyebrow">Money first. Markets second.</p>
-  <h1>Turn your leftover money into a plan you understand.</h1>
-  <p class="lede">See your monthly surplus, build a transparent allocation, test a savings goal, and explore forecasts that show uncertainty and measured limitations.</p>
-  <div class="actions">
-    <a class="button" href="{% url 'signup' %}">Get started</a>
-    <a class="button secondary" href="{% url 'login' %}">Log in</a>
+<section class="dashboard-hero landing-hero">
+  <div>
+    <p class="eyebrow">A SIMPLER WAY TO UNDERSTAND YOUR MONEY</p>
+    <h1>Financial clarity <span class="gradient-text">starts here.</span></h1>
+    <p class="lede">Explore your surplus, understand your spending, plan savings goals and learn about investing — all in one educational workspace.</p>
+    <div class="hero-actions">
+      <a class="button" href="{% url 'signup' %}">Start exploring ↗</a>
+      <a class="button secondary" href="{% url 'login' %}">I have an account</a>
+    </div>
+    <p class="hero-footnote">No actual banking details needed. Explore with fictional demo data.</p>
+  </div>
+  <div class="hero-visual" aria-hidden="true"><div class="visual-orb"></div><div class="float-tile"><small>YOUR FINANCIAL WORKSPACE</small><strong>Know more. Stress less.</strong><span>Explore · Understand · Plan</span></div></div>
+</section>
+<section class="section-block">
+  <div class="section-heading"><div><p class="eyebrow">MADE FOR LEARNING</p><h2>One workspace. More financial confidence.</h2></div></div>
+  <div class="feature-grid landing-grid">
+    <article class="feature-tile"><span class="feature-icon">◫</span><h3>Understand your cash flow</h3><p>Enter a fictional income snapshot and discover what remains after expenses.</p></article>
+    <article class="feature-tile"><span class="feature-icon purple">✧</span><h3>Ask the financial coach</h3><p>Get clear, grounded explanations rather than vague, made-up advice.</p></article>
+    <article class="feature-tile"><span class="feature-icon cyan">⌁</span><h3>Explore investing safely</h3><p>Compare ETFs and test paper portfolios using hypothetical assumptions.</p></article>
   </div>
 </section>
-<section class="card-grid" aria-label="Seedcast value">
-  <article class="card"><h2>Know your surplus</h2><p>Start with income and expenses.</p></article>
-  <article class="card"><h2>See your Seed Split</h2><p>Turn the surplus into understandable buckets.</p></article>
-  <article class="card"><h2>Test a goal</h2><p>Save a contribution scenario and see the projected gap without treating assumptions as predictions.</p></article>
-  <article class="card"><h2>Forecasts with honesty</h2><p>Use dated ranges and a model report card, not buy or sell labels.</p></article>
-</section>
-<p class="disclaimer">Educational simulations only. Not investment advice.</p>
+<p class="disclaimer">Educational research demo only. Not financial advice. Never enter real bank details or sensitive financial records.</p>
 {% endblock %}
-
