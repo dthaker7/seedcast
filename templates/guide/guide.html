@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Financial Coach | Seedcast{% endblock %}
 {% block content %}
 <div class="page-heading"><div>
@@ -84,13 +85,6 @@
     {% endif %}
   </section>
 </div>
-<script>
-document.querySelectorAll('.coach-prompt[data-prompt]').forEach(button => {
-  button.addEventListener('click', () => {
-    const input = document.querySelector('textarea[name="question"]');
-    if (input) { input.value = button.dataset.prompt; input.focus(); }
-  });
-});
-</script>
+<script src="{% static 'js/coach-prompts.js' %}" defer></script>
 <p class="disclaimer">Educational demo only, not securities advice. Eight session turns are retained. Without checking the Gemini box, no questions or figures are sent to Google. Use synthetic data only; no returns or predictions are guaranteed.</p>
 {% endblock %}
