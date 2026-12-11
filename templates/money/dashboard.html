@@ -1,81 +1,69 @@
 {% extends "base.html" %}
-{% block title %}Dashboard | Seedcast{% endblock %}
+{% block title %}Overview | Seedcast{% endblock %}
 {% block content %}
-<div class="page-heading">
-  <div><p class="eyebrow">Dashboard</p><h1>Hi {{ user.username }}, here is your money.</h1></div>
-  <div class="actions"><a class="button secondary" href="{% url 'goals:list' %}">Test a goal</a><a class="button" href="{% url 'money:budget_create' %}">Add monthly snapshot</a></div>
-</div>
+<section class="dashboard-hero">
+  <div>
+    <p class="eyebrow">YOUR FINANCIAL WORKSPACE</p>
+    <h1>Your money, <span class="gradient-text">made clearer.</span></h1>
+    <p class="lede">Welcome back{% if user.first_name %}, {{ user.first_name }}{% endif %}. See where you stand, explore possibilities, and make more informed financial decisions.</p>
+    <div class="hero-actions">
+      <a class="button" href="{% url 'money:budget_create' %}">+ Add money snapshot</a>
+      <a class="button secondary" href="{% url 'guide:home' %}">Ask AI Coach <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <div class="hero-visual" aria-hidden="true">
+    <div class="visual-orb"></div>
+    <div class="float-tile"><small>DISCOVER YOUR POTENTIAL</small><strong>Plan with purpose.</strong><span>Track · Learn · Grow</span></div>
+  </div>
+</section>
 {% if demo_data_available %}
-<section class="form-card wide" aria-label="Load synthetic example records">
-  <h2>Try Seedcast with fictional sample data</h2>
-  <p>One click sets up a made-up monthly budget, a savings goal, and two months of sample transactions. Explore the six educational features without entering any personal financial information. Nothing is sent to Gemini unless you explicitly opt in on the coach page.</p>
-  <form method="post" action="{% url 'money:load_demo_data' %}">
-    {% csrf_token %}
-    <button class="button" type="submit">Load synthetic demo data</button>
-  </form>
-  <p class="disclaimer">All example figures and merchants are invented for this classroom demo. Only available when your account has no existing budget, transactions, or goals.</p>
+<section class="demo-callout">
+  <div><p class="eyebrow">FIRST TIME HERE?</p><h2>Explore Seedcast with example data</h2><p>Load fictional budgets, goals and transactions. No personal banking information needed.</p></div>
+  <form method="post" action="{% url 'money:load_demo_data' %}">{% csrf_token %}<button class="button" type="submit">Load sample workspace</button></form>
 </section>
 {% endif %}
 {% if latest_budget %}
-  <section class="card-grid">
-    <article class="card highlight"><h2>Monthly surplus</h2><p class="metric">${{ latest_budget.surplus|floatformat:2 }}</p></article>
-    <article class="card"><h2>Emergency fund</h2><p class="metric">{{ profile.emergency_fund_months }} months</p></article>
-    <article class="card"><h2>Risk comfort</h2><p class="metric">{{ profile.get_risk_comfort_display }}</p></article>
-    <article class="card"><h2>Financial health</h2><p class="metric">{{ health_score.score }}/100</p><p>{{ health_score.label }}</p></article>
-  </section>
-  <details class="form-card wide"><summary><strong>How the health score works</strong></summary><ul>{% for factor in health_score.factors %}<li>{{ factor }}</li>{% endfor %}</ul><p class="disclaimer">Educational summary based only on the saved snapshot. It is not a credit score or financial advice.</p></details>
-  <section class="form-card" aria-labelledby="seed-split-heading">
-    <h2 id="seed-split-heading">Seed Split for {{ latest_budget.month|date:"F Y" }}</h2>
-    {% if seed_split.has_split %}
-      <table>
-        <thead><tr><th>Bucket</th><th>Share</th><th>Amount</th><th>Why</th></tr></thead>
-        <tbody>
-        {% for bucket in seed_split.buckets %}
-          <tr>
-            <td>{{ bucket.label }}</td>
-            <td>{% widthratio bucket.share 1 100 %}%</td>
-            <td>${{ bucket.amount|floatformat:2 }}</td>
-            <td>{{ bucket.reason }}</td>
-          </tr>
-        {% endfor %}
-        </tbody>
-      </table>
-    {% endif %}
-    <p class="disclaimer">{{ seed_split.message }}</p>
-  </section>
-  <section class="form-card">
-    <h2>Recent snapshots</h2>
-    <table>
-      <thead><tr><th>Month</th><th>Income</th><th>Expenses</th><th>Surplus</th><th>Action</th></tr></thead>
-      <tbody>
-      {% for budget in budgets %}
-        <tr>
-          <td>{{ budget.month|date:"F Y" }}</td>
-          <td>${{ budget.income|floatformat:2 }}</td>
-          <td>${{ budget.fixed_expenses|add:budget.flexible_expenses|add:budget.debt_payments|floatformat:2 }}</td>
-          <td>${{ budget.surplus|floatformat:2 }}</td>
-          <td><a href="{% url 'money:budget_edit' budget.pk %}" aria-label="Edit snapshot for {{ budget.month|date:'F Y' }}">Edit</a></td>
-        </tr>
-      {% endfor %}
-      </tbody>
-    </table>
-  </section>
-{% else %}
-  <section class="empty-state"><h2>No snapshot yet</h2><p>Add income and expenses to calculate your monthly surplus.</p><a class="button" href="{% url 'money:budget_create' %}">Add snapshot</a></section>
-{% endif %}
-<section class="form-card wide" aria-labelledby="seedcast-feature-tour">
-  <p class="eyebrow">Seedcast 2.0 · feature tour</p>
-  <h2 id="seedcast-feature-tour">Explore the six connected capabilities</h2>
-  <p class="helptext">Start with a sample monthly snapshot. The planning tools use your saved demo values; market research stays educational and does not offer live-priced predictions.</p>
-  <div class="card-grid">
-    <article class="card"><h3>1. Smart Transaction Tracking</h3><p>Import sample spending records, review categories and recurring patterns, or export your data.</p><a href="{% url 'planning:transactions' %}">Open Spending Insights</a></article>
-    <article class="card"><h3>2. AI Financial Coach</h3><p>Ask about your saved money picture. Gemini explanations are optional and require consent for each question.</p><a href="{% url 'guide:home' %}">Open Financial Coach</a></article>
-    <article class="card"><h3>3. Adaptive Seed Split</h3><p>Inspect the rule-based emergency fund, debt and paper-money allocation based on your latest snapshot.</p>{% if latest_budget %}<a href="#seed-split-heading">Review Seed Split</a>{% else %}<a href="{% url 'money:budget_create' %}">Add snapshot to calculate Seed Split</a>{% endif %}</article>
-    <article class="card"><h3>4. Financial Time Machine</h3><p>Compare hypothetical monthly savings and debt-interest scenarios using your own assumptions.</p><a href="{% url 'planning:scenarios' %}">Open Time Machine</a></article>
-    <article class="card"><h3>5. ETF &amp; Investment Explorer</h3><p>Browse ETF education, hypothetical portfolios and provider-hosted market charts. Forecasts use dated historical records.</p><a href="{% url 'markets:explorer' %}">Open Investment Explorer</a></article>
-    <article class="card"><h3>6. Personalized Financial Education</h3><p>Understand spending trends, financial trade-offs and why your saved allocation changes.</p><a href="{% url 'planning:transactions' %}">Explore Educational Insights</a></article>
+<section class="section-block" aria-label="Financial overview">
+  <div class="section-heading"><div><p class="eyebrow">AT A GLANCE</p><h2>Financial overview</h2></div><span class="period-tag">{{ latest_budget.month|date:"F Y" }}</span></div>
+  <div class="card-grid kpi-grid">
+    <article class="card kpi-card kpi-primary"><span class="kpi-label">Monthly surplus</span><p class="metric">${{ latest_budget.surplus|floatformat:2 }}</p><span class="kpi-caption">After expenses and debt</span></article>
+    <article class="card kpi-card"><span class="kpi-label">Emergency fund</span><p class="metric">{{ profile.emergency_fund_months }} <small>mo.</small></p><span class="kpi-caption">Saved reserve coverage</span></article>
+    <article class="card kpi-card"><span class="kpi-label">Financial health</span><p class="metric">{{ health_score.score }}<small>/100</small></p><span class="kpi-caption">{{ health_score.label }} · Educational score</span><div class="score-track"><span style="width:{{ health_score.score }}%"></span></div></article>
+    <article class="card kpi-card"><span class="kpi-label">Risk comfort</span><p class="metric metric-word">{{ profile.get_risk_comfort_display }}</p><span class="kpi-caption">From your saved profile</span></article>
   </div>
 </section>
-<p class="disclaimer">Educational simulations only. Not investment advice.</p>
+<section class="dashboard-columns section-block">
+  <article class="surface-panel">
+    <div class="section-heading"><div><p class="eyebrow">YOUR ALLOCATION</p><h2 id="seed-split-heading">Adaptive Seed Split</h2></div><a class="text-link" href="{% url 'planning:scenarios' %}">Explore scenarios ↗</a></div>
+    <p class="panel-description">A transparent, rule-based look at how your latest monthly surplus could be divided.</p>
+    {% if seed_split.has_split %}
+      {% for bucket in seed_split.buckets %}
+      <div class="split-row"><div class="split-row-label"><strong>{{ bucket.label }}</strong><span>${{ bucket.amount|floatformat:2 }}</span></div><progress max="1" value="{{ bucket.share }}" aria-label="{{ bucket.label }} proportion">{{ bucket.share }}</progress><p>{{ bucket.reason }}</p></div>
+      {% endfor %}
+    {% endif %}
+    <p class="disclaimer">{{ seed_split.message }}</p>
+  </article>
+  <article class="surface-panel">
+    <div class="section-heading"><div><p class="eyebrow">YOUR HISTORY</p><h2>Recent snapshots</h2></div><a class="text-link" href="{% url 'money:budget_create' %}">Add new ↗</a></div>
+    <div class="table-scroll"><table><thead><tr><th>Month</th><th>Income</th><th>Surplus</th><th></th></tr></thead><tbody>
+    {% for budget in budgets %}<tr><td>{{ budget.month|date:"M Y" }}</td><td>${{ budget.income|floatformat:0 }}</td><td>${{ budget.surplus|floatformat:0 }}</td><td><a href="{% url 'money:budget_edit' budget.pk %}" aria-label="Edit {{ budget.month|date:'F Y' }}">Edit</a></td></tr>{% endfor %}
+    </tbody></table></div>
+    <details class="score-details"><summary>How is financial health calculated?</summary><ul>{% for factor in health_score.factors %}<li>{{ factor }}</li>{% endfor %}</ul><p class="disclaimer">Based on stored demo figures, not a credit score.</p></details>
+  </article>
+</section>
+{% else %}
+<section class="empty-state dashboard-empty"><p class="eyebrow">YOUR FIRST STEP</p><h2>Build your money picture</h2><p>Add a monthly snapshot to unlock your surplus, allocation overview and savings insights.</p><a class="button" href="{% url 'money:budget_create' %}">Create your first snapshot</a></section>
+{% endif %}
+<section class="section-block feature-section">
+  <div class="section-heading"><div><p class="eyebrow">EXPLORE SEEDCAST</p><h2>Everything you need to learn and plan</h2></div><span class="period-tag">6 tools</span></div>
+  <div class="feature-grid">
+    <a class="feature-tile" href="{% url 'planning:transactions' %}"><span class="feature-icon">◫</span><h3>Spending Insights</h3><p>Understand transactions, categories and recurring expenses.</p><span class="feature-arrow">Explore ↗</span></a>
+    <a class="feature-tile" href="{% url 'guide:home' %}"><span class="feature-icon purple">✧</span><h3>AI Financial Coach</h3><p>Get grounded explanations of your saved demo numbers.</p><span class="feature-arrow">Ask a question ↗</span></a>
+    <a class="feature-tile" href="{% url 'money:budget_create' %}"><span class="feature-icon blue">◈</span><h3>Adaptive Seed Split</h3><p>Understand emergency savings, debt and paper allocation.</p><span class="feature-arrow">See your split ↗</span></a>
+    <a class="feature-tile" href="{% url 'planning:scenarios' %}"><span class="feature-icon amber">↺</span><h3>Financial Time Machine</h3><p>Experiment with possible financial outcomes and trade-offs.</p><span class="feature-arrow">Test scenarios ↗</span></a>
+    <a class="feature-tile" href="{% url 'markets:explorer' %}"><span class="feature-icon cyan">⌁</span><h3>Investment Explorer</h3><p>Discover ETFs, dated forecasts and paper portfolios.</p><span class="feature-arrow">Explore markets ↗</span></a>
+    <a class="feature-tile" href="{% url 'goals:list' %}"><span class="feature-icon coral">◎</span><h3>Goals & Education</h3><p>Set hypothetical savings goals and understand your progress.</p><span class="feature-arrow">Plan a goal ↗</span></a>
+  </div>
+</section>
+<p class="disclaimer">Educational simulations only. Not investment advice. Use fictional data; this demo is not approved for real financial records.</p>
 {% endblock %}
-
