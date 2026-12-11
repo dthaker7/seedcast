@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
 
 from .models import Forecast, MarketAsset, PriceBar
+from .growth_indicator import analyze_growth_history
 from .portfolio import simulate_portfolio
 from .portfolio_forms import PaperPortfolioForm
 
@@ -86,12 +87,15 @@ def _evaluation_result():
 def asset_detail(request, ticker):
     asset = get_object_or_404(MarketAsset, ticker=ticker.upper(), is_active=True)
     prices = list(asset.prices.all()[:90])
+    growth_history = list(asset.prices.order_by("date").values("date", "close")[:5000])
+    growth_study = analyze_growth_history(growth_history)
     return render(
         request,
         "markets/asset_detail.html",
         {
             "asset": asset,
             "forecast": asset.latest_forecast,
+            "growth_study": growth_study,
             "prices": prices[:30],
             "price_chart": _price_chart(prices),
             "evaluation": _evaluation_result() if asset.ticker == "AAPL" else None,
