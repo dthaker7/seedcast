@@ -93,4 +93,14 @@ def scenarios(request):
 def etf_guide(request):
     # Static curated descriptions: no market quotations or personalized ranking.
     etfs = MarketAsset.objects.filter(is_active=True, asset_type=MarketAsset.AssetType.ETF)
-    return render(request, "planning/etf_guide.html", {"etfs": etfs})
+    selected_tickers = [
+        request.GET.get("left", "").strip().upper(),
+        request.GET.get("right", "").strip().upper(),
+    ]
+    # Comparison is factual/educational; do not infer a preferred investment.
+    selected = list(etfs.filter(ticker__in=selected_tickers))
+    selected_map = {asset.ticker: asset for asset in selected}
+    comparison = [selected_map.get(ticker) for ticker in selected_tickers]
+    if not all(comparison) or selected_tickers[0] == selected_tickers[1]:
+        comparison = []
+    return render(request, "planning/etf_guide.html", {"etfs": etfs, "comparison": comparison})
