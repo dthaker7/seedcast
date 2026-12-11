@@ -10,5 +10,6 @@ urlpatterns = [
     path("demo/load/", views.load_demo_data, name="load_demo_data"),
     path("profile/", views.profile_setup, name="profile_setup"),
     path("budgets/new/", views.budget_create, name="budget_create"),
+    path("budgets/<int:pk>/edit/", views.budget_edit, name="budget_edit"),
 ]
 
