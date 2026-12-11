@@ -3,6 +3,85 @@
 {% block content %}
 <div class="page-heading"><div><p class="eyebrow">Seedcast 2.0 preview</p><h1>Transaction Insights</h1><p class="lede">Import sample spending data to explore category trends and recurring descriptions. No bank credentials or third-party APIs.</p></div></div>
 <p class="disclaimer"><strong>Classroom demo only:</strong> Free-tier storage may reset without warning. Do not upload real personal bank statements or sensitive financial data.</p>
+<section class="form-card">
+<h2>Connect a simulated bank (Plaid Sandbox)</h2>
+<p>This connection is for <strong>fake test banking data only</strong>. No real bank accounts are supported or authorized in this prototype.</p>
+{% if plaid_enabled %}
+  {% if sandbox_connected %}
+  <p>A simulated account is linked to this login.</p>
+  <div class="button-row">
+    <button class="button" type="button" data-sandbox-action="sync">Sync sample transactions</button>
+    <button type="button" data-sandbox-action="disconnect">Disconnect and remove synced sample data</button>
+  </div>
+  {% else %}
+  <button class="button" type="button" data-sandbox-action="connect">Connect Sandbox bank</button>
+  {% endif %}
+{% else %}
+<p class="helptext">Sandbox connection is currently disabled. The application owner must securely configure the sandbox environment variables first. CSV import continues to work.</p>
+{% endif %}
+<p id="sandbox-status" role="status" aria-live="polite"></p>
+</section>
+{% if plaid_enabled %}
+<script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js" defer></script>
+<script>
+(() => {
+  const status = document.getElementById("sandbox-status");
+  const csrf = document.querySelector('input[name="csrfmiddlewaretoken"]').value;
+  const endpoints = {
+    connect: "{% url 'planning:sandbox_link_token' %}",
+    exchange: "{% url 'planning:sandbox_exchange' %}",
+    sync: "{% url 'planning:sandbox_sync' %}",
+    disconnect: "{% url 'planning:sandbox_disconnect' %}"
+  };
+  async function send(url, data) {
+    const response = await fetch(url, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {"X-CSRFToken": csrf, "Content-Type": "application/json"},
+      body: JSON.stringify(data || {})
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Sandbox operation failed.");
+    return result;
+  }
+  async function run(action) {
+    status.textContent = "Working with simulated accounts...";
+    try {
+      if (action === "connect") {
+        const result = await send(endpoints.connect);
+        if (!window.Plaid) throw new Error("Plaid Link is unavailable in this browser.");
+        const link = window.Plaid.create({
+          token: result.link_token,
+          onSuccess: async (publicToken) => {
+            try {
+              await send(endpoints.exchange, {public_token: publicToken});
+              location.reload();
+            } catch (error) {
+              status.textContent = error.message;
+            }
+          },
+          onExit: () => { status.textContent = "Sandbox linking closed."; }
+        });
+        link.open();
+        return;
+      }
+      if (action === "sync") {
+        const result = await send(endpoints.sync);
+        status.textContent = "Synced " + result.added + " new sample items.";
+        location.reload();
+      } else if (action === "disconnect") {
+        if (!confirm("Disconnect the simulated bank and remove its synced sample transactions?")) return;
+        await send(endpoints.disconnect);
+        location.reload();
+      }
+    } catch (error) { status.textContent = error.message; }
+  }
+  document.querySelectorAll("[data-sandbox-action]").forEach(button => {
+    button.addEventListener("click", () => run(button.dataset.sandboxAction));
+  });
+})();
+</script>
+{% endif %}
 <div class="split-layout">
 <section class="form-card">
 <h2>Import transactions</h2>

@@ -143,3 +143,9 @@ The `feature/seedcast-v2-foundation` branch adds experimental features, **not ye
 After pulling this branch, run `python manage.py migrate` and `python manage.py test`. Free-tier Render default storage is ephemeral: **do not upload real financial statements, and do not share private data with classroom demo visitors.** Uploaded CSV records are saved to the same temporary database and may disappear on restart.
 
 **Not implemented:** Production bank sync, live licensed stock/ETF data feeds, calibrated modern-market forecasts, an LLM-based financial coach, and personalized securities recommendations. These require separate security, evaluation, legal, operational and cost reviews.
+
+## Optional Plaid Sandbox bank sync (development only)
+
+The Seedcast 2.0 planning area now supports opt-in **Plaid Sandbox** fake-bank linking and manual transaction synchronization. This is NOT production bank access. It remains disabled unless `PLAID_SANDBOX_ENABLED=true`, `PLAID_ENV=sandbox`, and all Sandbox credentials plus a separate Fernet encryption key are supplied via secure environment variables. The service requests only `https://sandbox.plaid.com` and supports no other Plaid environment.
+
+See [docs/PLAID_SANDBOX_SETUP.md](docs/PLAID_SANDBOX_SETUP.md) for configuration, privacy constraints, provider costs, recovery, and supported workflows. **Do not enable or test with real bank credentials on the classroom demo**. No Plaid credentials, real transactions, or paid provider plan are included in this repository.
