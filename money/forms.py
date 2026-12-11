@@ -31,6 +31,7 @@ class MonthlyBudgetForm(forms.ModelForm):
         label="Income entered as",
         choices=INCOME_PERIODS,
         initial="monthly",
+        required=False,  # Old clients without this field remain monthly.
         help_text="Saved snapshots and all calculations use monthly USD amounts.",
     )
     hours_per_week = forms.DecimalField(
