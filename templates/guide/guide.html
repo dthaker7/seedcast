@@ -50,6 +50,15 @@
             <p class="eyebrow">Your question</p>
             <p>{{ turn.question }}</p>
             <p class="eyebrow">Seedcast explanation</p>
+            {% if turn.provider_status == "gemini" %}
+              <p class="helptext"><strong>Gemini used.</strong> Google rephrased the local Seedcast explanation; figures and calculations came from Seedcast.</p>
+            {% elif turn.provider_status == "fallback" %}
+              <p class="helptext"><strong>Local fallback used.</strong> Gemini did not return a usable explanation. Your saved data is still explained by Seedcast's local rules.</p>
+            {% elif turn.provider_status == "limit" %}
+              <p class="helptext"><strong>Local mode (demo quota reached).</strong> No Gemini request was sent for this question.</p>
+            {% else %}
+              <p class="helptext"><strong>Local Seedcast explanation.</strong> No Gemini response was used.</p>
+            {% endif %}
             <h3>{{ turn.title }}</h3>
             <p>{{ turn.text }}</p>
             <h4>Values and rules used</h4>
