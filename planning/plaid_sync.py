@@ -1,6 +1,6 @@
 """Apply Plaid Sandbox delta updates transactionally; tokens are not exposed to templates."""
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 from cryptography.fernet import Fernet
 from django.db import transaction
@@ -34,7 +34,10 @@ def normalize_provider_transaction(entry):
     when = date.fromisoformat(entry["date"])
     name = str(entry.get("merchant_name") or entry.get("name") or "Sandbox transaction")[:180]
     # Plaid debits are positive; Seedcast expenses are negative.
-    amount = -Decimal(str(entry["amount"])).quantize(Decimal("0.01"))
+    amount_raw = Decimal(str(entry["amount"]))
+    if not amount_raw.is_finite() or abs(amount_raw) > Decimal("9999999999.99"):
+        raise ValueError("Invalid Sandbox transaction amount.")
+    amount = -amount_raw.quantize(Decimal("0.01"))
     category = detect_category(name, amount)
     return transaction_id, when, name, amount, category
 
