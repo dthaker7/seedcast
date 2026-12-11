@@ -5,7 +5,7 @@
   <div>
     <p class="eyebrow">Seedcast Investment Explorer · educational sandbox</p>
     <h1>Paper Portfolio Lab</h1>
-    <p class="lede">Explore how hypothetical ETF weights and user-entered one-year returns affect a paper portfolio. No real money, live quote inputs, forecasts, or trades.</p>
+    <p class="lede">Explore how hypothetical ETF weights and user-entered one-year returns affect a paper portfolio. No real money or trades. Compare your assumed annual returns against a separate 21-session ML outlook when recent historical data is available.</p>
   </div>
   <a class="button secondary" href="{% url 'markets:explorer' %}">Back to Cast Explorer</a>
 </div>
@@ -21,6 +21,22 @@
     <p class="helptext">Select different ETFs; allocation weights must total 100%. The hypothetical loss shock is applied after the assumed annual returns.</p>
   </section>
   <section>
+  {% if model_outlook %}
+    <article class="answer-card">
+      <h2>Historical-data ML outlook (21 trading sessions)</h2>
+      {% if model_outlook.available %}
+      <p><strong>As of {{ model_outlook.as_of_date }}</strong>. Estimated portfolio return: <strong>{{ model_outlook.model_return_pct }}%</strong>; illustrative portfolio value: <strong>${{ model_outlook.estimated_value }}</strong>.</p>
+      <table><thead><tr><th>ETF</th><th>Model return</th><th>Model P10–P90</th><th>Data source</th></tr></thead><tbody>
+      {% for row in model_outlook.individual %}
+      <tr><td>{{ row.ticker }}</td><td>{{ row.expected_return_pct }}%</td><td>{{ row.p10_return_pct }}% to {{ row.p90_return_pct }}%</td><td>{{ row.source }}</td></tr>
+      {% endfor %}
+      </tbody></table>
+      <p class="disclaimer">Gradient Boosting forecasts from saved historical data, not real-time quotes. The portfolio estimate is a simple weighted average of individual predictions; it does not account for ETF correlations or provide a calibrated portfolio risk range. Predictions can be inaccurate and are not financial advice.</p>
+      {% else %}
+      <p><strong>Model prediction unavailable.</strong> {{ model_outlook.reason }} The annual what-if simulation below still works from your own assumptions. We do not substitute guessed prices or stale predictions.</p>
+      {% endif %}
+    </article>
+  {% endif %}
   {% if result %}
     <article class="answer-card">
       <p class="eyebrow">Illustrative 12-month outcome</p>

@@ -4,6 +4,7 @@
 <section class="form-card">
   <p class="eyebrow">Money snapshot</p>
   <h1>{% if editing %}Edit your monthly snapshot{% else %}What happened with your money this month?{% endif %}</h1>
+  <p class="helptext">Choose whether your income is hourly, monthly, or yearly. Seedcast converts it to a monthly estimate for all budget calculations. Fixed expenses, flexible expenses, and debt payments should always be entered as <strong>monthly</strong> amounts.</p>
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}

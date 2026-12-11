@@ -1,4 +1,6 @@
 import json
+from decimal import Decimal
+from django.utils import timezone
 
 from django.conf import settings
 from django.db.models import Q
@@ -171,6 +173,7 @@ def paper_portfolio(request):
     """Paper-only, no transactions, no quotes, no user data persistence."""
     form = PaperPortfolioForm(request.POST or None)
     result = None
+    model_outlook = None
     if request.method == "POST" and form.is_valid():
         data = form.cleaned_data
         allocations = {
@@ -184,6 +187,9 @@ def paper_portfolio(request):
         if data.get("third"):
             allocations[data["third"]] = data["third_weight"]
             returns[data["third"]] = data["third_return"]
+        model_outlook = build_portfolio_model_outlook(
+            data["principal"], allocations
+        )
         try:
             result = simulate_portfolio(
                 data["principal"], allocations, returns,
@@ -192,5 +198,59 @@ def paper_portfolio(request):
         except ValueError as exc:
             form.add_error(None, str(exc))
     return render(request, "markets/paper_portfolio.html", {
-        "form": form, "result": result, "disclaimer": DISCLAIMER,
+        "form": form, "result": result, "model_outlook": model_outlook, "disclaimer": DISCLAIMER,
     })
+
+
+def build_portfolio_model_outlook(principal, allocations):
+    """Show a 21-session historical-data ML estimate only when ALL fund forecasts
+    are computed, fresh, comparable and accompanied by actual saved market data.
+
+    Never convert a 21-session forecast into a yearly forecast. Never silently
+    substitute user-entered return assumptions for a model's output.
+    """
+    tickers = list(allocations)
+    assets = {a.ticker: a for a in MarketAsset.objects.filter(
+        ticker__in=tickers, is_active=True, asset_type=MarketAsset.AssetType.ETF
+    )}
+    if len(assets) != len(tickers):
+        return {"available": False, "reason": "One or more selected ETFs are unavailable."}
+    rows = []
+    for ticker in tickers:
+        asset = assets[ticker]
+        forecast = asset.latest_forecast
+        price = asset.latest_price
+        if not forecast or not forecast.is_computed or forecast.is_stale() or not price:
+            return {"available": False,
+                    "reason": "Fresh, historical-data model forecasts are not available for all selected ETFs."}
+        if price.date != forecast.as_of_date:
+            return {"available": False,
+                    "reason": "A model forecast does not match its saved market price date."}
+        if forecast.horizon_trading_days != 21 or forecast.p10_return is None or forecast.p90_return is None:
+            return {"available": False,
+                    "reason": "Comparable 21-trading-day model ranges are missing."}
+        rows.append((ticker, forecast, Decimal(allocations[ticker]) / Decimal("100")))
+    # All forecasts must share an observation date; otherwise aggregation is misleading.
+    dates = {f.as_of_date for _, f, _ in rows}
+    if len(dates) != 1:
+        return {"available": False, "reason": "Selected fund forecasts have different as-of dates."}
+    expected = sum((weight * f.expected_return for _, f, weight in rows), Decimal("0"))
+    principal = Decimal(principal)
+    return {
+        "available": True,
+        "as_of_date": rows[0][1].as_of_date,
+        "horizon": 21,
+        "model_return_pct": (expected * 100).quantize(Decimal("0.01")),
+        "estimated_value": (principal * (1 + expected)).quantize(Decimal("0.01")),
+        "individual": [
+            {
+                "ticker": ticker,
+                "as_of_date": f.as_of_date,
+                "expected_return_pct": (f.expected_return * 100).quantize(Decimal("0.01")),
+                "p10_return_pct": (f.p10_return * 100).quantize(Decimal("0.01")),
+                "p90_return_pct": (f.p90_return * 100).quantize(Decimal("0.01")),
+                "source": f.data_source,
+                "model_version": f.model_version,
+            } for ticker, f, _ in rows
+        ],
+    }
