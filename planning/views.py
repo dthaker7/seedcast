@@ -11,7 +11,7 @@ from money.models import FinancialProfile
 
 from .forms import PlanningForm, TransactionUploadForm
 from .models import Transaction
-from .services import compare_scenarios, educational_insights, parse_csv_upload, transaction_summary
+from .services import adaptive_education, compare_scenarios, educational_insights, parse_csv_upload, transaction_summary
 
 
 @login_required
@@ -57,14 +57,16 @@ def scenarios(request):
     budget = profile.monthly_budgets.first() if profile else None
     surplus = max(budget.surplus, Decimal("0")) if budget else Decimal("0")
     result = None
+    education = []
     form = PlanningForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         try:
             result = compare_scenarios(form.cleaned_data, surplus)
+            education = adaptive_education(profile, budget, form.cleaned_data["debt_apr"])
         except ValueError as exc:
             form.add_error(None, str(exc))
     return render(request, "planning/scenarios.html",
-                  {"form": form, "surplus": surplus, "budget": budget, "result": result})
+                  {"form": form, "surplus": surplus, "budget": budget, "result": result, "education": education})
 
 
 def etf_guide(request):
