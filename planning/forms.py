@@ -21,3 +21,13 @@ class PlanningForm(forms.Form):
     months = forms.IntegerField(min_value=1, max_value=120, initial=12)
     annual_return = forms.DecimalField(min_value=-30, max_value=30, max_digits=5, decimal_places=2, initial=0,
                                        help_text="Scenario assumption, not an AI market forecast.")
+
+
+class TransactionCategoryForm(forms.Form):
+    category = forms.ChoiceField(choices=[
+        ("Groceries", "Groceries"), ("Dining", "Dining"),
+        ("Transport", "Transport"), ("Housing", "Housing"),
+        ("Utilities", "Utilities"), ("Subscriptions", "Subscriptions"),
+        ("Healthcare", "Healthcare"), ("Education", "Education"),
+        ("Other", "Other"), ("Income", "Income"),
+    ])
