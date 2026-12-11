@@ -9,6 +9,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", money_views.landing, name="landing"),
     path("accounts/signup/", money_views.signup, name="signup"),
+    path("accounts/delete/", money_views.delete_account, name="account_delete"),
+    path("privacy/", money_views.privacy_notice, name="privacy_notice"),
     path(
         "accounts/login/",
         auth_views.LoginView.as_view(template_name="registration/login.html"),
