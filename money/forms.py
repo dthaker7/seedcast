@@ -22,6 +22,26 @@ class FinancialProfileForm(forms.ModelForm):
 
 
 class MonthlyBudgetForm(forms.ModelForm):
+    INCOME_PERIODS = (
+        ("monthly", "Monthly"),
+        ("hourly", "Hourly"),
+        ("yearly", "Yearly"),
+    )
+    income_period = forms.ChoiceField(
+        label="Income entered as",
+        choices=INCOME_PERIODS,
+        initial="monthly",
+        help_text="Saved snapshots and all calculations use monthly USD amounts.",
+    )
+    hours_per_week = forms.DecimalField(
+        label="Average paid hours per week (hourly income only)",
+        min_value=Decimal("0.1"),
+        max_value=Decimal("168"),
+        decimal_places=2,
+        required=False,
+        help_text="Needed only for hourly income. Monthly estimate = hourly rate × weekly hours × 52 ÷ 12.",
+    )
+
     """Monthly money snapshot for one user's profile.
 
     The profile is supplied by the view (never by the POST data), so a user
@@ -48,6 +68,11 @@ class MonthlyBudgetForm(forms.ModelForm):
     def __init__(self, *args, profile=None, **kwargs):
         self.profile = profile
         super().__init__(*args, **kwargs)
+        self.fields["income"].label = "Income amount (USD)"
+        self.fields["income"].help_text = (
+            "Enter your hourly pay rate, monthly income, or annual income and select its period. "
+            "The saved monthly income is used throughout Seedcast."
+        )
 
     def clean_month(self):
         month = self.cleaned_data["month"].replace(day=1)
@@ -67,6 +92,8 @@ class MonthlyBudgetForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
+        if cleaned.get("income_period") == "hourly" and cleaned.get("hours_per_week") is None:
+            self.add_error("hours_per_week", "Enter your average paid hours per week.")
         amounts = [
             cleaned.get(name)
             for name in ("income", "fixed_expenses", "flexible_expenses", "debt_payments")
@@ -79,6 +106,15 @@ class MonthlyBudgetForm(forms.ModelForm):
         budget = super().save(commit=False)
         if self.profile is not None:
             budget.profile = self.profile
+        if self.is_valid():
+            income = self.cleaned_data.get("income")
+            period = self.cleaned_data.get("income_period", "monthly")
+            if income is not None:
+                if period == "hourly":
+                    budget.income = (income * self.cleaned_data["hours_per_week"]
+                                     * Decimal("52") / Decimal("12")).quantize(Decimal("0.01"))
+                elif period == "yearly":
+                    budget.income = (income / Decimal("12")).quantize(Decimal("0.01"))
         if commit:
             budget.save()
         return budget
