@@ -39,3 +39,32 @@ Commercial / external display of independently retrieved stock and ETF prices, p
 To build an investor-ready, public product, choose a provider and confirm licenses for quote retrieval, derived analytics, storage, public display, regional markets and redistribution. Do not call any stale or simulated prices live. A qualified adviser should review any personalized security-recommendation feature before launch.
 
 **Architecture:** Provider-hosted live/delayed charts are for **visual browsing only**; local cached research models are for **explicitly dated historical exercises only**; internal provider APIs are for **private development only**.
+
+## Current market price engine — internal research prototype (December 2026)
+
+The internal-only current price pathway now includes two separate provider requests:
+1. **`/time_series` (interval=1day, outputsize=500)** for recent US stocks/ETF daily closes, validated as dated chronological bars; minimum 220 bars before indicator computation.
+2. **`/quote`** for a current/delayed snapshot with explicit UTC provider timestamp.
+
+Use manually in a private development shell, **never in the public classroom Render deployment**:
+
+```bash
+# Configure secure local environment variables above, then:
+python manage.py check_current_research AAPL
+```
+
+The command reports only provider times, data freshness, completed signal sample count, and whether a conditional illustration is mathematically available. It does **not** print market quotes or targets, persist licensed data, expose JSON endpoints, or update `PriceBar`/`Forecast`.
+
+Engine implementation: `markets/research_history.py`, `markets/current_research.py` and `markets/management/commands/check_current_research.py`.
+
+**Important distinctions:**
+- The most recent daily bar may be **unfinished intraday**, and a timestamped spot quote may come from a limited US market feed. Neither establishes an official closing price.
+- A quote is classified recent only if its provider timestamp is at most 15 minutes old. Daily history is flagged stale after four calendar days. Neither is an exchange-certified real-time guarantee.
+- A possible conditional illustration is suppressed if either input is stale, if the trend filter is not met, or if fewer than three non-overlapping historical samples exist.
+- A daily-close historical trend signal is NOT automatically a real-time intraday signal; applying it to a spot quote is **illustrative internal research only**.
+- No provider-hosted TradingView widget data is scraped or reused.
+- The Basic free license remains **internal development and non-display**. This command is not a commercially or publicly deployable real-time pricing feature.
+- Requests are manual, two per run. Do not set a scheduled job or configure the environment variables on Render Free.
+- Never disclose provider API keys in chat, code, screenshots, logs or GitHub.
+
+**What remains before the public site can calculate forecasts on current prices:** written market-data rights covering public display/derived outputs, adequately licensed recent OHLCV bars with corporate-action handling, market-hours validation, data persistence permissions, and independent walk-forward evaluation against clear baselines. External interactive TradingView charts are the free public viewing option until those issues are resolved.
