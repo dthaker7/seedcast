@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load glossary_tags %}
+{% block title %}Financial Glossary | Seedcast{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">LEARN AT YOUR OWN PACE</p><h1>Financial terms, explained simply.</h1><p class="lede">Tap or focus any underlined term throughout Seedcast to see a quick definition. Explore more concepts below, then ask the coach for an example.</p></div></div>
+<div class="glossary-toolbar"><label for="glossary-search">Find a financial term</label><input id="glossary-search" type="search" placeholder="Try ETF, interest, volatility..." autocomplete="off"><span id="glossary-count" class="helptext" role="status"></span></div>
+<div class="glossary-grid" id="glossary-items">
+{% for key, item in glossary %}
+<article class="glossary-card" data-search="{{ item.name|lower }} {{ item.definition|lower }} {{ item.category|lower }}">
+ <p class="eyebrow">{{ item.category }}</p><h2>{{ item.name }}</h2>
+ <p>{{ item.definition }}</p><p class="glossary-example"><strong>Example:</strong> {{ item.example }}</p>
+ {% if user.is_authenticated %}<a class="text-link" href="{% url 'guide:home' %}?term={{ key|urlencode }}">Ask the coach about {{ item.name }} ↗</a>{% endif %}
+</article>
+{% endfor %}
+</div>
+<p class="disclaimer">Educational definitions are simplified. They do not account for every financial product, tax situation or legal jurisdiction. Not investment advice.</p>
+<script>
+(() => {
+ const search = document.getElementById('glossary-search');
+ const cards = [...document.querySelectorAll('.glossary-card')];
+ const count = document.getElementById('glossary-count');
+ const update = () => {
+   const query = search.value.trim().toLocaleLowerCase();
+   let visible = 0;
+   cards.forEach(card => { const ok = card.dataset.search.includes(query); card.hidden = !ok; if(ok) visible++; });
+   count.textContent = visible + ' terms';
+ };
+ search.addEventListener('input', update); update();
+})();
+</script>
+{% endblock %}
