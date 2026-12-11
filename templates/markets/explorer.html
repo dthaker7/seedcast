@@ -3,7 +3,7 @@
 {% block title %}Cast Explorer | Seedcast{% endblock %}
 {% block content %}
 <div class="page-heading">
-  <div><p class="eyebrow">Cast Explorer</p><h1>Explore assets and saved forecasts</h1><p class="lede">Search a curated educational universe. Prices and forecasts are cached, dated, and never generated during a page request.</p></div>
+  <div><p class="eyebrow">Cast Explorer</p><h1>Explore assets and saved forecasts</h1><p class="lede">Browse assets and open third-party market charts on each ticker page. Seedcast's own historical prices and experimental forecasts remain dated and separate.</p></div>
 </div>
 <section class="card-grid">
   <article class="card"><h2>Curated assets</h2><p class="metric">{{ assets|length }}</p></article>
@@ -29,7 +29,7 @@
 {% if assets %}
   <section class="form-card wide">
     <table>
-      <thead><tr><th>Ticker</th><th>Name</th><th>Type</th><th>Latest close</th><th>Expected return</th><th>P10 to P90</th></tr></thead>
+      <thead><tr><th>Ticker</th><th>Name</th><th>Type</th><th>Latest saved historical close</th><th>Expected return</th><th>P10 to P90</th></tr></thead>
       <tbody>
       {% for asset in assets %}
         {% with forecast=asset.latest_forecast price=asset.latest_price %}
@@ -57,5 +57,8 @@
     {% else %}<p>No market data loaded yet. Run <code>python manage.py loaddata demo_assets</code>.</p>{% endif %}
   </section>
 {% endif %}
+<section class="form-card wide"><h2>Free hosted market charts</h2>
+<p>Open a curated ticker to explore a TradingView-hosted chart. Depending on the exchange, these third-party prices may be real-time, delayed, or end-of-day. TradingView supplies the data directly; Seedcast does not republish it or claim it is part of the saved ML forecast.</p>
+</section>
 <p class="disclaimer">{{ disclaimer }} JSON: <a href="{% url 'markets:api_assets' %}">/markets/api/assets/</a></p>
 {% endblock %}
