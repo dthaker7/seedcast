@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Paper Portfolio Lab | Seedcast{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Seedcast Investment Explorer · educational sandbox</p>
+    <h1>Paper Portfolio Lab</h1>
+    <p class="lede">Explore how hypothetical ETF weights and user-entered one-year returns affect a paper portfolio. No real money, live quote inputs, forecasts, or trades.</p>
+  </div>
+  <a class="button secondary" href="{% url 'markets:explorer' %}">Back to Cast Explorer</a>
+</div>
+<p class="disclaimer"><strong>All percentage returns and shocks on this page are assumptions YOU enter.</strong> They are not historical returns, price predictions, or recommendations. This tool does not collect investment account credentials or save a portfolio.</p>
+<div class="split-layout">
+  <section class="form-card">
+    <h2>Design a hypothetical portfolio</h2>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="button" type="submit">Run paper simulation</button>
+    </form>
+    <p class="helptext">Select different ETFs; allocation weights must total 100%. The hypothetical loss shock is applied after the assumed annual returns.</p>
+  </section>
+  <section>
+  {% if result %}
+    <article class="answer-card">
+      <p class="eyebrow">Illustrative 12-month outcome</p>
+      <h2>What happens under your assumptions?</h2>
+      <div class="card-grid">
+        <div class="card">
+          <h3>Starting amount</h3>
+          <p class="metric">${{ result.principal|floatformat:2 }}</p>
+        </div>
+        <div class="card">
+          <h3>Assumed weighted return</h3>
+          <p class="metric">{{ result.weighted_return|floatformat:2 }}%</p>
+        </div>
+        <div class="card">
+          <h3>Hypothetical end value</h3>
+          <p class="metric">${{ result.end_value|floatformat:2 }}</p>
+        </div>
+      </div>
+      <p>Change versus starting amount: <strong>${{ result.gain_loss|floatformat:2 }}</strong>.</p>
+      <h3>Allocation visualization</h3>
+      {% for holding in result.holdings %}
+      <div>
+        <label for="weight-{{ forloop.counter }}">{{ holding.ticker }} — {{ holding.weight|floatformat:2 }}%</label>
+        <progress id="weight-{{ forloop.counter }}" max="100" value="{{ holding.weight }}" style="width:100%">{{ holding.weight }}%</progress>
+      </div>
+      {% endfor %}
+      <h3>Individual hypothetical outcomes</h3>
+      <table>
+        <thead><tr><th>ETF</th><th>Allocation</th><th>Assumed return</th><th>Initial share</th><th>After 1 year</th></tr></thead>
+        <tbody>
+        {% for holding in result.holdings %}
+        <tr>
+          <td>{{ holding.ticker }}</td>
+          <td>{{ holding.weight }}%</td>
+          <td>{{ holding.assumed_return }}%</td>
+          <td>${{ holding.invested|floatformat:2 }}</td>
+          <td>${{ holding.end_value|floatformat:2 }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <h3>Hypothetical stress test</h3>
+      <p>Applying an extra <strong>{{ result.shock_pct }}%</strong> shock after the annual assumptions gives an illustrative portfolio value of <strong>${{ result.stressed_value|floatformat:2 }}</strong>, a change of <strong>${{ result.stress_change|floatformat:2 }}</strong> relative to the unshocked outcome.</p>
+      <h3>Concentration and overlap</h3>
+      <p>Largest holding: <strong>{{ result.largest_weight }}%</strong> of the portfolio.</p>
+      <p>Weight concentration index: <strong>{{ result.concentration_index|floatformat:2 }}</strong> (0–10,000 scale; not a risk rating).</p>
+      <ul>{% for note in result.notes %}<li>{{ note }}</li>{% endfor %}</ul>
+    </article>
+  {% else %}
+    <div class="empty-state">
+      <h2>Your paper portfolio results appear here</h2>
+      <p>Try two or three different ETFs, set weights adding up to 100%, and test different hypothetical returns or losses. No investment is purchased.</p>
+    </div>
+  {% endif %}
+  </section>
+</div>
+<p class="disclaimer">{{ disclaimer }} This is a simple educational calculation with no fees, dividends, taxes, inflation, deposits, withdrawals, or live market data. It cannot measure actual portfolio risk or identify the best investments.</p>
+{% endblock %}
