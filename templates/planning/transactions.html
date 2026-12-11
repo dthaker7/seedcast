@@ -97,6 +97,16 @@
 </section>
 </div>
 <section class="form-card"><h2>Educational insights</h2><ul>{% for insight in insights %}<li>{{ insight }}</li>{% endfor %}</ul></section>
+<section class="form-card">
+<h2>Download or remove sample transactions</h2>
+<p>Export your own records as CSV. This browser download may contain sensitive-looking merchant descriptions—store it carefully, even when using synthetic data.</p>
+<a class="button" href="{% url 'planning:export_transactions' %}">Download CSV</a>
+<form method="post" action="{% url 'planning:clear_csv_transactions' %}">
+{% csrf_token %}
+<button type="submit" onclick="return confirm('Remove all manually imported transactions? Simulated bank-sync records will remain.')">Clear imported CSV records</button>
+</form>
+<p class="helptext">This only removes your manual CSV imports. Simulated Plaid records can be removed by disconnecting the Sandbox account above.</p>
+</section>
 <section class="form-card"><h2>Recent imported records</h2><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Remove</th></tr></thead><tbody>{% for tx in records %}<tr><td>{{ tx.date }}</td><td>{{ tx.description }}</td><td><form method="post" action="{% url 'planning:update_category' tx.pk %}">{% csrf_token %}<select name="category" aria-label="Category for {{ tx.description }}"><option value="{{ tx.category }}" selected>{{ tx.category }}</option><option>Groceries</option><option>Dining</option><option>Transport</option><option>Housing</option><option>Utilities</option><option>Subscriptions</option><option>Healthcare</option><option>Education</option><option>Income</option><option>Other</option></select><button type="submit">Save</button></form></td><td>${{ tx.amount }}</td><td><form method="post" action="{% url 'planning:delete_transaction' tx.pk %}">{% csrf_token %}<button type="submit">Delete</button></form></td></tr>{% empty %}<tr><td colspan="5">No imported records.</td></tr>{% endfor %}</tbody></table></section>
 <p class="disclaimer">No bank integrations or AI LLM here. Categorization can be wrong; validate inputs. Educational use only.</p>
 {% endblock %}
