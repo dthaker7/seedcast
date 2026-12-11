@@ -6,5 +6,6 @@ app_name = "guide"
 
 urlpatterns = [
     path("", views.guide, name="home"),
+    path("glossary/", views.glossary, name="glossary"),
     path("clear/", views.clear_conversation, name="clear"),
 ]
