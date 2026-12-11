@@ -26,6 +26,7 @@
               <a href="{% url 'money:budget_create' %}">Add snapshot</a>
               <a href="{% url 'planning:scenarios' %}">Time Machine</a>
               <a href="{% url 'planning:etf_guide' %}">ETF Guide</a>
+              <a href="{% url 'guide:glossary' %}">Financial Glossary</a>
               <a href="{% url 'money:profile_setup' %}">Your profile</a>
               <a href="{% url 'account_delete' %}">Delete account</a>
             </div>
@@ -37,6 +38,7 @@
         {% else %}
           <a href="{% url 'markets:explorer' %}">Explore</a>
           <a href="{% url 'planning:etf_guide' %}">ETFs</a>
+          <a href="{% url 'guide:glossary' %}">Learn terms</a>
           <a href="{% url 'login' %}">Log in</a>
           <a href="{% url 'signup' %}" class="nav-cta">Get started</a>
         {% endif %}
