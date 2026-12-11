@@ -123,6 +123,7 @@ def answer_in_conversation(user, session, question, use_gemini=False):
                          "Seed Split rule explanations"),
                     )
                     topic = "split"
+    provider_status = "local"
     # External calls are opt-in per question, and never made for refusals.
     if use_gemini and gemini_configured() and not answer.refused:
         today = timezone.localdate().isoformat()
@@ -135,9 +136,12 @@ def answer_in_conversation(user, session, question, use_gemini=False):
             session.modified = True
             try:
                 answer = explain_with_gemini(question, answer)
+                provider_status = "gemini"
             except GeminiError:
                 # Keep proven, local explanations available to booth visitors.
-                pass
+                provider_status = "fallback"
+        else:
+            provider_status = "limit"
 
     # For unsupported requests, do not incorrectly claim to know the topic.
     if answer.refused:
@@ -148,6 +152,7 @@ def answer_in_conversation(user, session, question, use_gemini=False):
         "text": answer.text,
         "sources": list(answer.sources),
         "refused": bool(answer.refused),
+        "provider_status": provider_status,
         "topic": topic,
     }
     history.append(turn)
