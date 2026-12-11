@@ -8,6 +8,7 @@ from money import views as money_views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("oauth/", include("allauth.urls")),
     path("", money_views.landing, name="landing"),
     path("accounts/signup/", money_views.signup, name="signup"),
     path("accounts/delete/", money_views.delete_account, name="account_delete"),
