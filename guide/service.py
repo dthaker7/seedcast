@@ -35,6 +35,54 @@ def answer_question(user, question):
             refused=True,
         )
 
+    # Grounded financial education: specific explanations, not security recommendations.
+    if any(term in normalized for term in ("spending", "transaction", "subscription", "recurring", "overspend")):
+        from planning.services import transaction_summary
+        summary = transaction_summary(list(user.imported_transactions.all()[:500]))
+        if not summary["count"]:
+            return GuideAnswer(
+                "No imported transactions yet",
+                "Import an optional sample CSV to explore spending categories. Do not upload real bank statements to the free classroom demo.",
+                ("No imported Transaction records",),
+            )
+        category_text = (
+            f"The largest recorded category is {summary['categories'][0][0]} at "
+            f"USD {summary['categories'][0][1]:,.2f}."
+            if summary["categories"] else "No expenses were imported."
+        )
+        recurring_text = (
+            f"Descriptions repeated across months: {len(summary['recurring'])}. Review them for possible subscriptions."
+            if summary["recurring"] else "No repeating descriptions across months were detected."
+        )
+        return GuideAnswer(
+            "Your sample spending overview",
+            f"Recorded income is USD {summary['income']:,.2f}; expenses total USD {summary['spending']:,.2f}. "
+            f"{category_text} {recurring_text} Categorization is approximate.",
+            ("Your imported Transaction records", "Seedcast keyword category rules"),
+        )
+
+    if any(term in normalized for term in ("invest in", "stock to pick", "recommend etf", "recommend a stock", "portfolio for me", "invest my money")):
+        return GuideAnswer(
+            "Explore investment concepts rather than a stock pick",
+            "Seedcast can compare diversification, fund costs, time horizon and uncertainty, but it does not choose securities or personalized investment allocations.",
+            ("Seedcast educational-use policy", "ETF Education Explorer"),
+            refused=True,
+        )
+
+    if any(term in normalized for term in ("emergency fund", "high interest", "credit card", "financial tips", "financial advice", "save more")):
+        parts = []
+        sources = ["General financial education: emergency reserves, high-interest debt and liquidity"]
+        if profile is not None:
+            parts.append(f"Your saved emergency reserve covers {profile.emergency_fund_months} months of expenses.")
+            sources.append("Saved FinancialProfile")
+        if budget is not None:
+            parts.append(f"Your latest monthly surplus is USD {budget.surplus:,.2f}.")
+            sources.append("Saved MonthlyBudget")
+        parts.append("Explore the trade-offs between a cash buffer, reducing costly debt and longer-term goals. "
+                     "Higher-interest debt can impose known borrowing costs, while market returns are uncertain. "
+                     "Use Financial Time Machine to compare assumptions before deciding.")
+        return GuideAnswer("Financial concepts relevant to your situation", " ".join(parts), tuple(sources))
+
     if any(term in normalized for term in ("surplus", "left over", "leftover")):
         if budget is None:
             return GuideAnswer(
