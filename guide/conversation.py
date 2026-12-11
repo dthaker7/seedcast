@@ -5,6 +5,8 @@ rule-based guide and the signed-in user's own saved data. Session history is
 bounded and isolated by user ID, and can be cleared explicitly.
 """
 from .service import GuideAnswer, answer_question
+from .gemini import configured as gemini_configured, explain_with_gemini, GeminiError, DAILY_SESSION_LIMIT
+from django.utils import timezone
 
 MAX_TURNS = 8
 
@@ -80,7 +82,7 @@ def _resolve_followup(question, history):
     return prompts.get(topic, question)
 
 
-def answer_in_conversation(user, session, question):
+def answer_in_conversation(user, session, question, use_gemini=False):
     history = history_for_user(session, user)
     actual_prompt = _resolve_followup(question, history)
     answer = answer_question(user, actual_prompt)
@@ -121,6 +123,22 @@ def answer_in_conversation(user, session, question):
                          "Seed Split rule explanations"),
                     )
                     topic = "split"
+    # External calls are opt-in per question, and never made for refusals.
+    if use_gemini and gemini_configured() and not answer.refused:
+        today = timezone.localdate().isoformat()
+        quota_key = "seedcast_gemini_demo_quota_" + str(user.pk)
+        quota = session.get(quota_key, {})
+        calls = int(quota.get("calls", 0)) if isinstance(quota, dict) and quota.get("date") == today else 0
+        if calls < DAILY_SESSION_LIMIT:
+            # Count failures too, preventing repeated calls if the provider fails.
+            session[quota_key] = {"date": today, "calls": calls + 1}
+            session.modified = True
+            try:
+                answer = explain_with_gemini(question, answer)
+            except GeminiError:
+                # Keep proven, local explanations available to booth visitors.
+                pass
+
     # For unsupported requests, do not incorrectly claim to know the topic.
     if answer.refused:
         topic = None
