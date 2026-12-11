@@ -129,3 +129,20 @@ def educational_insights(profile, budget, summary):
     if not insights:
         insights.append("Add a money snapshot or sample transactions to get data-grounded education.")
     return insights
+
+
+def adaptive_education(profile, budget, debt_apr):
+    """Explain trade-offs from saved facts; never allocate into specific investments."""
+    result = []
+    if not budget:
+        return ["Create a Money Snapshot before comparing cash-flow scenarios."]
+    if budget.surplus <= 0:
+        return ["Your recorded monthly surplus is not positive. A spending or income scenario may be more useful than allocating additional money."]
+    if profile and profile.emergency_fund_months < 3:
+        result.append("Cash-buffer trade-off: your saved emergency reserves cover fewer than three months. Explore an emergency-savings scenario to understand your liquidity.")
+    if debt_apr >= Decimal("18") and budget.debt_payments > 0:
+        result.append("Debt-cost trade-off: at the APR you entered, extra payments could reduce borrowing costs. Compare this known interest cost with uncertain market outcomes.")
+    if not result:
+        result.append("Compare emergency reserves, borrowing costs and time horizon to understand different plans. Seedcast does not prescribe a security or portfolio.")
+    result.append("Adjust the allocations yourself; all calculations are hypothetical and use saved values plus your assumptions.")
+    return result
