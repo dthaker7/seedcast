@@ -1,8 +1,10 @@
+import json
 from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -10,7 +12,10 @@ from markets.models import MarketAsset
 from money.models import FinancialProfile
 
 from .forms import PlanningForm, TransactionUploadForm, TransactionCategoryForm
-from .models import Transaction
+from .models import SandboxBankConnection, Transaction
+from .plaid_client import PlaidSandboxError, configured as plaid_configured
+from . import plaid_client
+from .plaid_sync import encrypt_access_token, decrypt_access_token, apply_updates
 from .services import adaptive_education, compare_scenarios, educational_insights, parse_csv_upload, transaction_summary
 
 
@@ -46,6 +51,8 @@ def transactions(request):
     return render(request, "planning/transactions.html", {
         "form": form, "records": records[:30], "summary": summary,
         "insights": educational_insights(profile, budget, summary),
+        "plaid_enabled": plaid_configured(),
+        "sandbox_connected": SandboxBankConnection.objects.filter(user=request.user).exists(),
     })
 
 
@@ -104,3 +111,84 @@ def etf_guide(request):
     if not all(comparison) or selected_tickers[0] == selected_tickers[1]:
         comparison = []
     return render(request, "planning/etf_guide.html", {"etfs": etfs, "comparison": comparison})
+
+
+def _sandbox_error(message, code=400):
+    return JsonResponse({"error": message}, status=code)
+
+
+@login_required
+@require_POST
+def sandbox_link_token(request):
+    if not plaid_configured():
+        return _sandbox_error("Sandbox linking is not enabled.", 503)
+    if SandboxBankConnection.objects.filter(user=request.user).exists():
+        return _sandbox_error("Disconnect the previous sandbox link first.")
+    try:
+        token = plaid_client.create_link_token(request.user.pk)
+        return JsonResponse({"link_token": token})
+    except (PlaidSandboxError, KeyError, ValueError):
+        return _sandbox_error("Could not create a Sandbox link token.", 502)
+
+
+@login_required
+@require_POST
+def sandbox_exchange(request):
+    if not plaid_configured():
+        return _sandbox_error("Sandbox linking is not enabled.", 503)
+    if SandboxBankConnection.objects.filter(user=request.user).exists():
+        return _sandbox_error("A Sandbox bank is already connected.")
+    try:
+        data = json.loads(request.body)
+        token = data.get("public_token", "")
+        if not isinstance(token, str) or not (5 <= len(token) <= 512):
+            return _sandbox_error("Invalid public token.")
+        result = plaid_client.exchange_public_token(token)
+        encrypted = encrypt_access_token(result["access_token"])
+        SandboxBankConnection.objects.create(
+            user=request.user, item_id=result["item_id"],
+            encrypted_access_token=encrypted,
+        )
+        return JsonResponse({"connected": True})
+    except (ValueError, KeyError, PlaidSandboxError, TypeError):
+        return _sandbox_error("Could not connect Sandbox account.", 502)
+
+
+@login_required
+@require_POST
+def sandbox_sync(request):
+    if not plaid_configured():
+        return _sandbox_error("Sandbox linking is not enabled.", 503)
+    connection = SandboxBankConnection.objects.filter(user=request.user).first()
+    if connection is None:
+        return _sandbox_error("Connect a Sandbox account first.")
+    try:
+        token = decrypt_access_token(connection.encrypted_access_token)
+        added, modified, removed, cursor = plaid_client.transaction_updates(
+            token, connection.cursor
+        )
+        apply_updates(connection, added, modified, removed, cursor)
+        return JsonResponse({"synced": True, "added": len(added),
+                             "modified": len(modified), "removed": len(removed)})
+    except (PlaidSandboxError, ValueError, KeyError, TypeError):
+        return _sandbox_error("Sandbox sync failed; no new local changes were saved.", 502)
+
+
+@login_required
+@require_POST
+def sandbox_disconnect(request):
+    connection = SandboxBankConnection.objects.filter(user=request.user).first()
+    if connection is None:
+        return _sandbox_error("No Sandbox bank is connected.")
+    if not plaid_configured():
+        return _sandbox_error("Sandbox linking is not enabled.", 503)
+    try:
+        plaid_client.remove_item(decrypt_access_token(connection.encrypted_access_token))
+    except (PlaidSandboxError, ValueError):
+        return _sandbox_error("Sandbox disconnect could not be confirmed; nothing was removed.", 502)
+    # Only delete provider-synced records. Manually imported CSV data is preserved.
+    with transaction.atomic():
+        for mapping in connection.synced_transactions.select_related("transaction"):
+            mapping.transaction.delete()
+        connection.delete()
+    return JsonResponse({"disconnected": True})
