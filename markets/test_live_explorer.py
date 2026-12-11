@@ -35,6 +35,23 @@ class HostedChartTests(TestCase):
         self.assertNotIn("research_quote", str(data))
 
 
+    def test_selected_etf_pair_displays_only_curated_provider_charts(self):
+        for ticker in ("SPY", "VTI"):
+            MarketAsset.objects.create(ticker=ticker, name=ticker + " fund", asset_type="etf")
+        response = self.client.get(reverse("planning:etf_guide"), {"left": "SPY", "right": "VTI"})
+        self.assertContains(response, "AMEX:SPY")
+        self.assertContains(response, "AMEX:VTI")
+        self.assertContains(response, "Chart by TradingView", count=2)
+        self.assertEqual(response.context["comparison_charts"][0]["ticker"], "SPY")
+
+    def test_unknown_symbol_never_injects_tradingview_embed(self):
+        MarketAsset.objects.create(ticker="FAKE", name="Fictional", asset_type="etf")
+        MarketAsset.objects.create(ticker="SPY", name="Known", asset_type="etf")
+        response = self.client.get(reverse("planning:etf_guide"), {"left": "FAKE", "right": "SPY"})
+        self.assertEqual(len(response.context["comparison_charts"]), 1)
+        self.assertNotContains(response, '"symbol": "FAKE"')
+
+
 class ResearchQuoteAdapterTests(TestCase):
     def sample(self):
         return {
