@@ -5,7 +5,7 @@ flags; a provider API key alone is NOT a public redistribution license.
 """
 import json
 import os
-from datetime import date, datetime
+from datetime import date
 from decimal import Decimal, InvalidOperation
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -48,7 +48,7 @@ def _call(endpoint, params, *, transport=None):
     return result
 
 
-def parse_daily_bars(payload, *, symbol, end_date=HISTORY_CUTOFF):
+def parse_daily_bars(payload, *, symbol, end_date=HISTORY_CUTOFF, start_date=None):
     """Reject inconsistent, future-dated, duplicate or invalid provider records."""
     if payload.get("meta", {}).get("symbol", "").upper() != symbol:
         raise MarketDataError("Returned symbol does not match requested asset.")
@@ -64,7 +64,7 @@ def parse_daily_bars(payload, *, symbol, end_date=HISTORY_CUTOFF):
             volume = int(row["volume"])
         except (KeyError, TypeError, ValueError, InvalidOperation) as exc:
             raise MarketDataError("Invalid market-data row.") from exc
-        if day > end_date or day in seen or not close.is_finite() or close <= 0 or volume < 0:
+        if day > end_date or (start_date is not None and day < start_date) or day in seen or not close.is_finite() or close <= 0 or volume < 0:
             raise MarketDataError("Historical data has invalid dates, prices or volumes.")
         seen.add(day)
         bars.append((day, close, volume))
@@ -81,7 +81,7 @@ def fetch_daily_history(symbol, *, start_date=date(2016, 12, 9),
         "start_date": start_date.isoformat(), "end_date": end_date.isoformat(),
         "outputsize": MAX_HISTORY_ROWS, "format": "JSON",
     }, transport=transport)
-    return parse_daily_bars(payload, symbol=symbol, end_date=end_date)
+    return parse_daily_bars(payload, symbol=symbol, start_date=start_date, end_date=end_date)
 
 
 def parse_quote(payload, *, symbol):
