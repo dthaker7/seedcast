@@ -100,3 +100,57 @@ class ScenarioTests(TestCase):
     def test_educational_etf_guide_is_public(self):
         self.client.logout()
         self.assertEqual(self.client.get(reverse("planning:etf_guide")).status_code, 200)
+
+
+class ImprovedTransactionTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user("edituser", password="safe-password-321")
+        self.other = get_user_model().objects.create_user("editother", password="safe-password-321")
+        self.client.force_login(self.user)
+
+    def test_duplicate_import_is_idempotent(self):
+        csv = "date,description,amount\\n2026-01-03,Netflix,-15.49\\n"
+        for _ in range(2):
+            response = self.client.post(reverse("planning:transactions"), {
+                "file": SimpleUploadedFile("demo.csv", csv.encode(), content_type="text/csv")
+            })
+            self.assertEqual(response.status_code, 302)
+        self.assertEqual(Transaction.objects.filter(user=self.user).count(), 1)
+
+    def test_category_edit_changes_owner_only(self):
+        row = Transaction.objects.create(user=self.user, date=date(2026, 1, 1),
+                                         description="Sample purchase", amount=Decimal("-12"))
+        response = self.client.post(reverse("planning:update_category", args=[row.pk]), {"category": "Groceries"})
+        self.assertEqual(response.status_code, 302)
+        row.refresh_from_db()
+        self.assertEqual(row.category, "Groceries")
+        self.assertEqual(self.client.post(reverse("planning:update_category", args=[row.pk]), {"category": "Not a category"}).status_code, 302)
+        row.refresh_from_db()
+        self.assertEqual(row.category, "Groceries")
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.post(reverse("planning:update_category", args=[row.pk]), {"category": "Dining"}).status_code, 404)
+
+    def test_monthly_net_totals(self):
+        records = [
+            Transaction(user=self.user, date=date(2026, 1, 1), description="Pay", amount=Decimal("100")),
+            Transaction(user=self.user, date=date(2026, 1, 2), description="Groceries", amount=Decimal("-25"), category="Groceries"),
+            Transaction(user=self.user, date=date(2026, 2, 1), description="Pay", amount=Decimal("200")),
+        ]
+        summary = transaction_summary(records)
+        self.assertEqual(summary["monthly"][0]["month"], "2026-02")
+        self.assertEqual(summary["monthly"][1]["net"], Decimal("75"))
+
+
+class ImprovedScenarioTests(ScenarioTests):
+    def test_shock_reduces_available_allocation(self):
+        response = self.client.post(reverse("planning:scenarios"), self.payload(monthly_expense_shock="80"))
+        self.assertIsNone(response.context["result"])
+        response = self.client.post(reverse("planning:scenarios"), self.payload(monthly_expense_shock="25"))
+        self.assertEqual(response.context["result"]["available"], Decimal("175"))
+        self.assertEqual(response.context["result"]["remainder"], Decimal("25"))
+
+    def test_purchasing_power_adjustment(self):
+        result = self.client.post(reverse("planning:scenarios"), self.payload(inflation_rate="3")).context["result"]
+        self.assertLess(result["expanded_in_today_dollars"], result["expanded"])
+        zero_inflation = self.client.post(reverse("planning:scenarios"), self.payload(inflation_rate="0")).context["result"]
+        self.assertEqual(zero_inflation["expanded_in_today_dollars"], zero_inflation["expanded"])
