@@ -39,6 +39,41 @@
   <p class="helptext">This is a third-party embed. It does not send current quote data to Seedcast or update the historical model. If the widget is blocked, <a href="https://www.tradingview.com/chart/?symbol={{ tradingview_symbol|urlencode }}" target="_blank" rel="noopener noreferrer">open this chart on TradingView</a>.</p>
 </section>
 {% endif %}
+<section class="form-card wide" aria-label="Backtested trend-based growth estimate">
+  <p class="eyebrow">Transparent formula · historical backtest preview</p>
+  <h2>Trend-based growth estimate (21 trading sessions)</h2>
+  <p>This is a close-only educational adaptation inspired by our TradingView swing indicator—not the exact Pine Script strategy. It uses EMA20, EMA50, EMA200, RSI14 (Wilder), and 20-session momentum. TradingView's original Supertrend, ATR stops, volume, and pivot logic require additional OHLC data and are <strong>not</strong> replicated here.</p>
+  {% if growth_study %}
+    <p class="helptext">Source: Seedcast's previously imported historical close bars · {{ growth_study.first_date|date:"Y-m-d" }} through <strong>{{ growth_study.as_of|date:"Y-m-d" }}</strong> · {{ growth_study.bars }} observations. <strong>Not a live quote.</strong></p>
+    <div class="card-grid">
+      <article class="card"><h3>Latest trend status</h3><p class="metric">{{ growth_study.trend }}</p></article>
+      <article class="card"><h3>RSI (14)</h3><p class="metric">{{ growth_study.rsi14|floatformat:1 }}</p></article>
+      <article class="card"><h3>20-session momentum</h3><p class="metric">{{ growth_study.momentum20|floatformat:2 }}%</p></article>
+    </div>
+    {% if growth_study.median_pct is not None %}
+      <div class="card-grid">
+        <article class="card"><h3>Historical median next 21-session return</h3><p class="metric">{{ growth_study.median_pct|floatformat:2 }}%</p></article>
+        <article class="card"><h3>Historical 10th–90th percentile</h3><p class="metric">{{ growth_study.lower_pct|floatformat:2 }}% to {{ growth_study.upper_pct|floatformat:2 }}%</p></article>
+        <article class="card"><h3>Illustrative historical-price projection</h3><p class="metric">${{ growth_study.projected_close|floatformat:2 }}</p></article>
+      </div>
+      <p>From <strong>{{ growth_study.sample_size }} non-overlapping historical matches</strong> completing their entire 21-session holding window, {{ growth_study.positive_fraction|floatformat:2 }} of the outcomes were positive as a fraction. The projection applies their median percentage return to the <strong>last saved historical close</strong> (${{ growth_study.latest_close|floatformat:2 }}), <strong>not today's share price</strong>.</p>
+      <p class="helptext">Matched periods observed from {{ growth_study.sample_from|date:"Y-m-d" }} through {{ growth_study.sample_to|date:"Y-m-d" }}. This is a historical conditional estimate, <strong>not independently out-of-sample validated</strong>. Reported percentiles describe matched past outcomes—not statistical confidence limits.</p>
+    {% else %}
+      <p class="message">No growth estimate is shown: the latest saved close does not meet the strict bullish trend filter, or fewer than three independent historical examples satisfy the filter. Seedcast will not invent a positive return.</p>
+      <p class="helptext">Historical completed trend matches found: {{ growth_study.sample_size }}. The model is intentionally conservative about when it produces an illustrative estimate.</p>
+    {% endif %}
+    <details>
+      <summary>Show indicator rules and formula</summary>
+      <p>Condition: closing price above EMA50, EMA20 above EMA50 above EMA200, 20-session price momentum positive, and Wilder RSI14 between 45 and 75. Each signal is evaluated using prices known as of that historical date.</p>
+      <p>Historical outcome = (close 21 sessions after the signal / close on signal day − 1) × 100%. Only completed 21-session outcomes are counted; signals are spaced at least 21 sessions apart. The historical median becomes an illustrative estimated return only when today's <em>last cached</em> signal matches and at least three historical observations exist. Projected close = last cached close × (1 + historical median return / 100).</p>
+      <p>We use closing prices only and do not simulate fills, spreads, commissions, stops or real trades. Returns are not risk-adjusted; observed outcomes can be negative. Parameter choices have not been independently validated.</p>
+    </details>
+  {% else %}
+    <p class="message">Insufficient historical data to run this indicator. At least 220 dated close records are required. No estimated growth is displayed.</p>
+  {% endif %}
+  <p class="disclaimer"><strong>DISCLAIMER — NO RETURNS ARE GUARANTEED.</strong> We do not guarantee any growth, profit, accuracy, or investment outcome. This is only a historical, formula-based estimate, not a promise or reliable prediction of future market performance. Past backtests can be misleading and losses, including loss of principal, are possible. Do not make a buy/sell decision based only on this calculation.</p>
+</section>
+
 {% if forecast and forecast.is_computed %}
   <section class="card-grid">
     <article class="card highlight"><h2>Expected return ({{ forecast.horizon_trading_days }} trading days)</h2><p class="metric">{{ forecast.expected_return|pct }}</p></article>
