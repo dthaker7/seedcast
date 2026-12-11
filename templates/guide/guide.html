@@ -1,9 +1,10 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Financial Coach | Seedcast{% endblock %}
 {% block content %}
 <div class="page-heading"><div>
 <p class="eyebrow">Seedcast Financial Coach — grounded demo</p>
-<h1>Explore your money decisions</h1>
+<h1>Explore your money decisions</h1><a class="text-link" href="{% url 'guide:glossary' %}">Browse financial glossary ↗</a>
 <p class="lede">Ask about saved budgets, spending and goals. Local rules calculate the facts; optional Gemini explains those facts when explicitly selected.</p>
 </div></div>
 <div class="split-layout guide-layout">
@@ -11,6 +12,7 @@
     <form method="post">
       {% csrf_token %}
       {{ form.as_p }}
+      {% if suggested_question %}<p class="suggested-question">Suggested: <button type="button" class="coach-prompt" data-prompt="{{ suggested_question }}">{{ suggested_question }}</button></p>{% endif %}
       {% if gemini_available %}
       <label for="use_gemini" class="helptext">
         <input id="use_gemini" type="checkbox" name="use_gemini" value="on">
@@ -23,7 +25,16 @@
       <button class="button" type="submit">Ask Seedcast</button>
     </form>
     <div class="suggestions">
-      <p class="helptext">Ideas to try:</p>
+      <p class="helptext">Ask about financial concepts (no account data required):</p>
+      <div class="coach-prompt-grid">
+        <button type="button" class="coach-prompt" data-prompt="What is an ETF?">What is an ETF?</button>
+        <button type="button" class="coach-prompt" data-prompt="Explain compound interest">Compound interest</button>
+        <button type="button" class="coach-prompt" data-prompt="What is diversification?">Diversification</button>
+        <button type="button" class="coach-prompt" data-prompt="What is volatility?">Volatility</button>
+        <button type="button" class="coach-prompt" data-prompt="Define expense ratio">Expense ratio</button>
+        <button type="button" class="coach-prompt" data-prompt="What is an emergency fund?">Emergency fund</button>
+      </div>
+      <p class="helptext">Or ask about saved demo figures:</p>
       <ul>
         <li>What is my latest surplus?</li>
         <li>Why?</li>
@@ -74,5 +85,6 @@
     {% endif %}
   </section>
 </div>
+<script src="{% static 'js/coach-prompts.js' %}" defer></script>
 <p class="disclaimer">Educational demo only, not securities advice. Eight session turns are retained. Without checking the Gemini box, no questions or figures are sent to Google. Use synthetic data only; no returns or predictions are guaranteed.</p>
 {% endblock %}
