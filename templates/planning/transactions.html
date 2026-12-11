@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Transaction Insights | Seedcast{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Seedcast 2.0 preview</p><h1>Transaction Insights</h1><p class="lede">Import sample spending data to explore category trends and recurring descriptions. No bank credentials or third-party APIs.</p></div></div>
+<p class="disclaimer"><strong>Classroom demo only:</strong> Free-tier storage may reset without warning. Do not upload real personal bank statements or sensitive financial data.</p>
+<div class="split-layout">
+<section class="form-card">
+<h2>Import transactions</h2>
+<p>CSV headers: <code>date,description,amount,category</code>. Use ISO dates (YYYY-MM-DD), negative expenses, positive income. Category is optional. Limit: 500 rows / 1 MB.</p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button class="button" type="submit">Import CSV</button></form>
+<p class="helptext">This is simple keyword categorization, not trained transaction-classification AI. Check categories and don't import the same file twice.</p>
+</section>
+<section class="form-card">
+<h2>Imported sample overview</h2>
+<p><strong>{{ summary.count }}</strong> recent records analyzed · Income: <strong>${{ summary.income|floatformat:2 }}</strong> · Spending: <strong>${{ summary.spending|floatformat:2 }}</strong> · Net: <strong>${{ summary.net|floatformat:2 }}</strong></p>
+<h3>Spending by category</h3><ul>{% for category, total in summary.categories %}<li>{{ category }} — ${{ total|floatformat:2 }}</li>{% empty %}<li>No expenses imported yet.</li>{% endfor %}</ul>
+<h3>Recurring description candidates</h3><ul>{% for item in summary.recurring %}<li>{{ item.name }} — in {{ item.months }} months</li>{% empty %}<li>None detected in this sample.</li>{% endfor %}</ul>
+</section>
+</div>
+<section class="form-card"><h2>Educational insights</h2><ul>{% for insight in insights %}<li>{{ insight }}</li>{% endfor %}</ul></section>
+<section class="form-card"><h2>Recent imported records</h2><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Remove</th></tr></thead><tbody>{% for tx in records %}<tr><td>{{ tx.date }}</td><td>{{ tx.description }}</td><td>{{ tx.category }}</td><td>${{ tx.amount }}</td><td><form method="post" action="{% url 'planning:delete_transaction' tx.pk %}">{% csrf_token %}<button type="submit">Delete</button></form></td></tr>{% empty %}<tr><td colspan="5">No imported records.</td></tr>{% endfor %}</tbody></table></section>
+<p class="disclaimer">No bank integrations or AI LLM here. Categorization can be wrong; validate inputs. Educational use only.</p>
+{% endblock %}
