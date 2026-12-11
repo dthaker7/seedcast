@@ -10,6 +10,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from markets.models import MarketAsset
+from markets.views import TRADINGVIEW_SYMBOLS
 from money.models import FinancialProfile
 
 from .forms import PlanningForm, TransactionUploadForm, TransactionCategoryForm
@@ -143,7 +144,14 @@ def etf_guide(request):
     comparison = [selected_map.get(ticker) for ticker in selected_tickers]
     if not all(comparison) or selected_tickers[0] == selected_tickers[1]:
         comparison = []
-    return render(request, "planning/etf_guide.html", {"etfs": etfs, "comparison": comparison})
+    comparison_charts = [
+        {"ticker": asset.ticker, "symbol": TRADINGVIEW_SYMBOLS[asset.ticker]}
+        for asset in comparison if asset.ticker in TRADINGVIEW_SYMBOLS
+    ]
+    return render(request, "planning/etf_guide.html", {
+        "etfs": etfs, "comparison": comparison,
+        "comparison_charts": comparison_charts,
+    })
 
 
 def _sandbox_error(message, code=400):
