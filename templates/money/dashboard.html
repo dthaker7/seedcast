@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load glossary_tags %}
 {% block title %}Overview | Seedcast{% endblock %}
 {% block content %}
 <section class="dashboard-hero">
@@ -26,15 +27,15 @@
 <section class="section-block" aria-label="Financial overview">
   <div class="section-heading"><div><p class="eyebrow">AT A GLANCE</p><h2>Financial overview</h2></div><span class="period-tag">{{ latest_budget.month|date:"F Y" }}</span></div>
   <div class="card-grid kpi-grid">
-    <article class="card kpi-card kpi-primary"><span class="kpi-label">Monthly surplus</span><p class="metric">${{ latest_budget.surplus|floatformat:2 }}</p><span class="kpi-caption">After expenses and debt</span></article>
-    <article class="card kpi-card"><span class="kpi-label">Emergency fund</span><p class="metric">{{ profile.emergency_fund_months }} <small>mo.</small></p><span class="kpi-caption">Saved reserve coverage</span></article>
+    <article class="card kpi-card kpi-primary"><span class="kpi-label">{% define "surplus" "Monthly surplus" %}</span><p class="metric">${{ latest_budget.surplus|floatformat:2 }}</p><span class="kpi-caption">After expenses and debt</span></article>
+    <article class="card kpi-card"><span class="kpi-label">{% define "emergency fund" %}</span><p class="metric">{{ profile.emergency_fund_months }} <small>mo.</small></p><span class="kpi-caption">Saved reserve coverage</span></article>
     <article class="card kpi-card"><span class="kpi-label">Financial health</span><p class="metric">{{ health_score.score }}<small>/100</small></p><span class="kpi-caption">{{ health_score.label }} · Educational score</span><div class="score-track"><span style="width:{{ health_score.score }}%"></span></div></article>
-    <article class="card kpi-card"><span class="kpi-label">Risk comfort</span><p class="metric metric-word">{{ profile.get_risk_comfort_display }}</p><span class="kpi-caption">From your saved profile</span></article>
+    <article class="card kpi-card"><span class="kpi-label">{% define "risk tolerance" "Risk comfort" %}</span><p class="metric metric-word">{{ profile.get_risk_comfort_display }}</p><span class="kpi-caption">From your saved profile</span></article>
   </div>
 </section>
 <section class="dashboard-columns section-block">
   <article class="surface-panel">
-    <div class="section-heading"><div><p class="eyebrow">YOUR ALLOCATION</p><h2 id="seed-split-heading">Adaptive Seed Split</h2></div><a class="text-link" href="{% url 'planning:scenarios' %}">Explore scenarios ↗</a></div>
+    <div class="section-heading"><div><p class="eyebrow">YOUR ALLOCATION</p><h2 id="seed-split-heading">Adaptive {% define "seed split" "Seed Split" %}</h2></div><a class="text-link" href="{% url 'planning:scenarios' %}">Explore scenarios ↗</a></div>
     <p class="panel-description">A transparent, rule-based look at how your latest monthly surplus could be divided.</p>
     {% if seed_split.has_split %}
       {% for bucket in seed_split.buckets %}
@@ -55,7 +56,7 @@
 <section class="empty-state dashboard-empty"><p class="eyebrow">YOUR FIRST STEP</p><h2>Build your money picture</h2><p>Add a monthly snapshot to unlock your surplus, allocation overview and savings insights.</p><a class="button" href="{% url 'money:budget_create' %}">Create your first snapshot</a></section>
 {% endif %}
 <section class="section-block feature-section">
-  <div class="section-heading"><div><p class="eyebrow">EXPLORE SEEDCAST</p><h2>Everything you need to learn and plan</h2></div><span class="period-tag">6 tools</span></div>
+  <div class="section-heading"><div><p class="eyebrow">EXPLORE SEEDCAST</p><h2>Everything you need to learn and plan</h2><a class="text-link" href="{% url 'guide:glossary' %}">Financial glossary ↗</a></div><span class="period-tag">6 tools</span></div>
   <div class="feature-grid">
     <a class="feature-tile" href="{% url 'planning:transactions' %}"><span class="feature-icon">◫</span><h3>Smart Transaction Tracking</h3><p>Understand transactions, categories and recurring expenses.</p><span class="feature-arrow">Explore ↗</span></a>
     <a class="feature-tile" href="{% url 'guide:home' %}"><span class="feature-icon purple">✧</span><h3>AI Financial Coach</h3><p>Get grounded explanations of your saved demo numbers.</p><span class="feature-arrow">Ask a question ↗</span></a>
