@@ -4,44 +4,56 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d2c">
   <title>{% block title %}Seedcast{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="{% url 'landing' %}">Seedcast</a>
-    <nav aria-label="Main navigation">
-      {% if user.is_authenticated %}
-        <a href="{% url 'money:dashboard' %}">Home</a>
-        <a href="{% url 'money:budget_create' %}">Add snapshot</a>
-        <a href="{% url 'markets:explorer' %}">Cast Explorer</a>
-        <a href="{% url 'goals:list' %}">Goals</a>
-        <a href="{% url 'planning:transactions' %}">Spending Insights</a>
-        <a href="{% url 'planning:scenarios' %}">Time Machine</a>
-        <a href="{% url 'planning:etf_guide' %}">ETF Guide</a>
-        <a href="{% url 'guide:home' %}">Plan Guide</a>
-        <a href="{% url 'money:profile_setup' %}">Profile</a>
-        <a href="{% url 'account_delete' %}">Delete account</a>
-        <form method="post" action="{% url 'logout' %}" class="inline-form">
-          {% csrf_token %}
-          <button class="link-button" type="submit">Log out</button>
-        </form>
-      {% else %}
-        <a href="{% url 'markets:explorer' %}">Cast Explorer</a>
-        <a href="{% url 'planning:etf_guide' %}">ETF Guide</a>
-        <a href="{% url 'login' %}">Log in</a>
-        <a href="{% url 'signup' %}">Get started</a>
-      {% endif %}
-    </nav>
-  </header>
-  <aside role="note" aria-label="Data safety notice" style="margin:0 auto;padding:0.9rem 1.2rem;background:#fff3cd;color:#5c4000;border:2px solid #c88d00;max-width:1100px;border-radius:0.5rem;">
-    <strong>DEMO ONLY — DO NOT ENTER REAL FINANCIAL OR BANK INFORMATION.</strong>
-    Use fictional income, savings, debt, and transaction amounts. This research prototype has not completed a production security assessment. <a href="{% url 'privacy_notice' %}">How demo data is handled</a>.
-  </aside>
-  <main class="container">
-    {% for message in messages %}<p class="message">{{ message }}</p>{% endfor %}
-    {% block content %}{% endblock %}
-  </main>
+  <div class="app-shell">
+    <header class="site-header">
+      <a class="brand" href="{% url 'landing' %}" aria-label="Seedcast home">
+        <span class="brand-icon" aria-hidden="true">✦</span><span>seedcast<span class="brand-dot">.</span></span>
+      </a>
+      <nav aria-label="Main navigation">
+        {% if user.is_authenticated %}
+          <a href="{% url 'money:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}nav-active{% endif %}">Overview</a>
+          <a href="{% url 'planning:transactions' %}">Spending</a>
+          <a href="{% url 'goals:list' %}">Goals</a>
+          <a href="{% url 'markets:explorer' %}">Investments</a>
+          <a href="{% url 'guide:home' %}">AI Coach</a>
+          <details class="nav-more"><summary>More <span aria-hidden="true">⌄</span></summary>
+            <div class="nav-dropdown">
+              <a href="{% url 'money:budget_create' %}">Add snapshot</a>
+              <a href="{% url 'planning:scenarios' %}">Time Machine</a>
+              <a href="{% url 'planning:etf_guide' %}">ETF Guide</a>
+              <a href="{% url 'money:profile_setup' %}">Your profile</a>
+              <a href="{% url 'account_delete' %}">Delete account</a>
+            </div>
+          </details>
+          <form method="post" action="{% url 'logout' %}" class="inline-form">
+            {% csrf_token %}
+            <button class="link-button nav-logout" type="submit">Log out</button>
+          </form>
+        {% else %}
+          <a href="{% url 'markets:explorer' %}">Explore</a>
+          <a href="{% url 'planning:etf_guide' %}">ETFs</a>
+          <a href="{% url 'login' %}">Log in</a>
+          <a href="{% url 'signup' %}" class="nav-cta">Get started</a>
+        {% endif %}
+      </nav>
+    </header>
+    <aside class="safety-banner" role="note" aria-label="Data safety notice">
+      <span class="safety-icon" aria-hidden="true">!</span>
+      <div><strong>Demo mode · Please use fictional financial data.</strong>
+        This prototype is not approved for real bank details or sensitive financial records.
+        <a href="{% url 'privacy_notice' %}">Data safety details</a>
+      </div>
+    </aside>
+    <main class="container">
+      {% for message in messages %}<p class="message" role="status">{{ message }}</p>{% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer"><span>✦ seedcast · Financial clarity, not financial advice.</span><span>Educational research prototype</span></footer>
+  </div>
 </body>
 </html>
-
