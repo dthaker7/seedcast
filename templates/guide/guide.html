@@ -2,15 +2,24 @@
 {% block title %}Financial Coach | Seedcast{% endblock %}
 {% block content %}
 <div class="page-heading"><div>
-<p class="eyebrow">Seedcast Financial Coach — grounded preview</p>
+<p class="eyebrow">Seedcast Financial Coach — grounded demo</p>
 <h1>Explore your money decisions</h1>
-<p class="lede">Ask follow-up questions about your saved budget, emergency reserves, spending, goals and historical market data. Responses come from deterministic rules and saved records—this is not a generative LLM.</p>
+<p class="lede">Ask about saved budgets, spending and goals. Local rules calculate the facts; optional Gemini explains those facts when explicitly selected.</p>
 </div></div>
 <div class="split-layout guide-layout">
   <section class="form-card">
     <form method="post">
       {% csrf_token %}
       {{ form.as_p }}
+      {% if gemini_available %}
+      <label for="use_gemini" class="helptext">
+        <input id="use_gemini" type="checkbox" name="use_gemini" value="on">
+        Explain with Gemini for this question (sends my question and local explanation to Google).
+      </label>
+      <p class="helptext">For synthetic demo data only. Google's Free Tier may use submitted content to improve products. If an API request fails, Seedcast gives the regular grounded answer.</p>
+      {% else %}
+      <p class="helptext">Grounded local mode active. Gemini needs an optional server-side key to turn on.</p>
+      {% endif %}
       <button class="button" type="submit">Ask Seedcast</button>
     </form>
     <div class="suggestions">
@@ -56,5 +65,5 @@
     {% endif %}
   </section>
 </div>
-<p class="disclaimer">This is financial education and hypothetical decision support, not personalized securities advice. Conversations are stored in your current session for up to eight turns. No LLM or third-party AI provider receives your financial records in this release. Do not upload real financial statements to the free classroom demo.</p>
+<p class="disclaimer">Educational demo only, not securities advice. Eight session turns are retained. Without checking the Gemini box, no questions or figures are sent to Google. Use synthetic data only; no returns or predictions are guaranteed.</p>
 {% endblock %}

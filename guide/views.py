@@ -4,6 +4,7 @@ from django.views.decorators.http import require_POST
 
 from .conversation import answer_in_conversation, clear_history, history_for_user
 from .forms import GuideQuestionForm
+from .gemini import configured as gemini_configured
 
 
 @login_required
@@ -13,7 +14,8 @@ def guide(request):
         form = GuideQuestionForm(request.POST)
         if form.is_valid():
             answer, _ = answer_in_conversation(
-                request.user, request.session, form.cleaned_data["question"]
+                request.user, request.session, form.cleaned_data["question"],
+                use_gemini=(request.POST.get("use_gemini") == "on")
             )
             # Clear the textarea but keep displayed history.
             form = GuideQuestionForm()
@@ -22,7 +24,8 @@ def guide(request):
     return render(
         request, "guide/guide.html",
         {"form": form, "answer": answer,
-         "conversation": history_for_user(request.session, request.user)},
+         "conversation": history_for_user(request.session, request.user),
+         "gemini_available": gemini_configured()},
     )
 
 
