@@ -7,6 +7,8 @@ from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
 
 from .models import Forecast, MarketAsset, PriceBar
+from .portfolio import simulate_portfolio
+from .portfolio_forms import PaperPortfolioForm
 
 DISCLAIMER = "Educational paper-money simulation only. Not investment advice."
 
@@ -159,3 +161,32 @@ def api_forecast(request, ticker):
     payload["units"] = "Returns are decimals: 0.01 means 1%."
     payload["disclaimer"] = DISCLAIMER
     return JsonResponse(payload)
+
+
+def paper_portfolio(request):
+    """Paper-only, no transactions, no quotes, no user data persistence."""
+    form = PaperPortfolioForm(request.POST or None)
+    result = None
+    if request.method == "POST" and form.is_valid():
+        data = form.cleaned_data
+        allocations = {
+            data["first"]: data["first_weight"],
+            data["second"]: data["second_weight"],
+        }
+        returns = {
+            data["first"]: data["first_return"],
+            data["second"]: data["second_return"],
+        }
+        if data.get("third"):
+            allocations[data["third"]] = data["third_weight"]
+            returns[data["third"]] = data["third_return"]
+        try:
+            result = simulate_portfolio(
+                data["principal"], allocations, returns,
+                data.get("shock_pct") if data.get("shock_pct") is not None else 0,
+            )
+        except ValueError as exc:
+            form.add_error(None, str(exc))
+    return render(request, "markets/paper_portfolio.html", {
+        "form": form, "result": result, "disclaimer": DISCLAIMER,
+    })

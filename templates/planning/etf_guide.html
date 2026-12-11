@@ -2,6 +2,10 @@
 {% block title %}ETF Education | Seedcast{% endblock %}
 {% block content %}
 <div class="page-heading"><div><p class="eyebrow">Seedcast 2.0 preview</p><h1>Investment Education Explorer</h1><p class="lede">Compare curated ETF educational profiles alongside externally hosted TradingView market charts. No stock picks or redistribution of live API quotes.</p></div></div>
+<section class="form-card"><h2>Build a paper ETF portfolio</h2>
+<p>Explore hypothetical ETF allocations and stress tests using your own assumptions, not historical or real-time quotes.</p>
+<a class="button" href="{% url 'markets:paper_portfolio' %}">Open Paper Portfolio Lab</a>
+</section>
 <section class="form-card"><h2>Understanding the trade-offs</h2><ul>
 <li><strong>Diversification:</strong> Broad-market funds spread exposure across many issuers; narrow sector funds concentrate risk.</li>
 <li><strong>Risk:</strong> Stocks can lose value, while bonds also carry interest-rate and credit risk.</li>
