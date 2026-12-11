@@ -1,0 +1,102 @@
+"""Grounded, deterministic conversation support for Seedcast Plan Guide.
+
+This is not a generative language model. Every response uses the existing
+rule-based guide and the signed-in user's own saved data. Session history is
+bounded and isolated by user ID, and can be cleared explicitly.
+"""
+from .service import answer_question
+
+MAX_TURNS = 8
+
+TOPICS = {
+    "surplus": ("surplus", "left over", "leftover", "cash flow"),
+    "split": ("seed split", "allocation", "bucket", "divide my money"),
+    "spending": ("spending", "transaction", "subscription", "recurring", "overspend"),
+    "goal": ("goal", "target", "on track"),
+    "forecast": ("forecast", "aapl", "apple", "market"),
+    "education": ("emergency fund", "high interest", "credit card", "financial tips", "save more"),
+}
+
+FOLLOW_UP_PHRASES = (
+    "why", "explain more", "tell me more", "how so", "what about that",
+    "what does that mean", "can you explain", "and then", "what next",
+)
+SECURITY_PICK_TERMS = (
+    "which stock", "what stock", "should i buy", "buy or sell", "stock pick",
+    "invest in", "stock to pick", "recommend etf", "recommend a stock",
+    "portfolio for me", "invest my money", "which etf", "pick an etf",
+)
+
+
+def _topic(question):
+    normalized = question.casefold()
+    for name, terms in TOPICS.items():
+        if any(term in normalized for term in terms):
+            return name
+    return None
+
+
+def _history_key(user):
+    return "seedcast_coach_v1_" + str(user.pk)
+
+
+def history_for_user(session, user):
+    history = session.get(_history_key(user), [])
+    # Never return arbitrary session content without validating its shape.
+    if not isinstance(history, list):
+        return []
+    return [turn for turn in history[-MAX_TURNS:] if isinstance(turn, dict)
+            and isinstance(turn.get("question"), str)
+            and isinstance(turn.get("text"), str)
+            and isinstance(turn.get("title"), str)
+            and isinstance(turn.get("sources"), list)]
+
+
+def clear_history(session, user):
+    session.pop(_history_key(user), None)
+    session.modified = True
+
+
+def _resolve_followup(question, history):
+    """Map vague follow-ups only to explicit previous topics; no guessed values."""
+    normalized = question.casefold().strip().rstrip("?.!")
+    if not history:
+        return question
+    if any(term in normalized for term in SECURITY_PICK_TERMS):
+        return question
+    if _topic(normalized):
+        return question
+    if normalized not in FOLLOW_UP_PHRASES:
+        return question
+    topic = history[-1].get("topic")
+    prompts = {
+        "surplus": "What is my latest surplus?",
+        "split": "How was my Seed Split allocation calculated?",
+        "spending": "Explain my spending and recurring transactions.",
+        "goal": "Am I on track for my goal?",
+        "forecast": "Explain the saved market forecast.",
+        "education": "Explain financial tips about emergency fund and high interest credit card debt.",
+    }
+    return prompts.get(topic, question)
+
+
+def answer_in_conversation(user, session, question):
+    history = history_for_user(session, user)
+    actual_prompt = _resolve_followup(question, history)
+    answer = answer_question(user, actual_prompt)
+    topic = _topic(actual_prompt)
+    # For unsupported requests, do not incorrectly claim to know the topic.
+    if answer.refused:
+        topic = None
+    turn = {
+        "question": question,
+        "title": answer.title,
+        "text": answer.text,
+        "sources": list(answer.sources),
+        "refused": bool(answer.refused),
+        "topic": topic,
+    }
+    history.append(turn)
+    session[_history_key(user)] = history[-MAX_TURNS:]
+    session.modified = True
+    return answer, session[_history_key(user)]
