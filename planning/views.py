@@ -1,0 +1,73 @@
+from decimal import Decimal
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.db import transaction
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
+from markets.models import MarketAsset
+from money.models import FinancialProfile
+
+from .forms import PlanningForm, TransactionUploadForm
+from .models import Transaction
+from .services import compare_scenarios, educational_insights, parse_csv_upload, transaction_summary
+
+
+@login_required
+def transactions(request):
+    if request.method == "POST":
+        form = TransactionUploadForm(request.POST, request.FILES)
+        if form.is_valid():
+            try:
+                rows = parse_csv_upload(form.cleaned_data["file"])
+            except ValueError as exc:
+                form.add_error("file", str(exc))
+            else:
+                for row in rows:
+                    row.user = request.user
+                with transaction.atomic():
+                    Transaction.objects.bulk_create(rows)
+                messages.success(request, f"Imported {len(rows)} transactions.")
+                return redirect("planning:transactions")
+    else:
+        form = TransactionUploadForm()
+    records = list(Transaction.objects.filter(user=request.user)[:500])
+    profile = FinancialProfile.objects.filter(user=request.user).first()
+    budget = profile.monthly_budgets.first() if profile else None
+    summary = transaction_summary(records)
+    return render(request, "planning/transactions.html", {
+        "form": form, "records": records[:30], "summary": summary,
+        "insights": educational_insights(profile, budget, summary),
+    })
+
+
+@login_required
+@require_POST
+def delete_transaction(request, pk):
+    row = get_object_or_404(Transaction, pk=pk, user=request.user)
+    row.delete()
+    messages.success(request, "Transaction removed.")
+    return redirect("planning:transactions")
+
+
+@login_required
+def scenarios(request):
+    profile = FinancialProfile.objects.filter(user=request.user).first()
+    budget = profile.monthly_budgets.first() if profile else None
+    surplus = max(budget.surplus, Decimal("0")) if budget else Decimal("0")
+    result = None
+    form = PlanningForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            result = compare_scenarios(form.cleaned_data, surplus)
+        except ValueError as exc:
+            form.add_error(None, str(exc))
+    return render(request, "planning/scenarios.html",
+                  {"form": form, "surplus": surplus, "budget": budget, "result": result})
+
+
+def etf_guide(request):
+    # Static curated descriptions: no market quotations or personalized ranking.
+    etfs = MarketAsset.objects.filter(is_active=True, asset_type=MarketAsset.AssetType.ETF)
+    return render(request, "planning/etf_guide.html", {"etfs": etfs})
