@@ -19,7 +19,7 @@
 {% if demo_data_available %}
 <section class="demo-callout">
   <div><p class="eyebrow">FIRST TIME HERE?</p><h2>Explore Seedcast with example data</h2><p>Load fictional budgets, goals and transactions. No personal banking information needed.</p></div>
-  <form method="post" action="{% url 'money:load_demo_data' %}">{% csrf_token %}<button class="button" type="submit">Load sample workspace</button></form>
+  <form method="post" action="{% url 'money:load_demo_data' %}">{% csrf_token %}<button class="button" type="submit">Load synthetic demo data</button></form>
 </section>
 {% endif %}
 {% if latest_budget %}
@@ -48,7 +48,7 @@
     <div class="table-scroll"><table><thead><tr><th>Month</th><th>Income</th><th>Surplus</th><th></th></tr></thead><tbody>
     {% for budget in budgets %}<tr><td>{{ budget.month|date:"M Y" }}</td><td>${{ budget.income|floatformat:0 }}</td><td>${{ budget.surplus|floatformat:0 }}</td><td><a href="{% url 'money:budget_edit' budget.pk %}" aria-label="Edit {{ budget.month|date:'F Y' }}">Edit</a></td></tr>{% endfor %}
     </tbody></table></div>
-    <details class="score-details"><summary>How is financial health calculated?</summary><ul>{% for factor in health_score.factors %}<li>{{ factor }}</li>{% endfor %}</ul><p class="disclaimer">Based on stored demo figures, not a credit score.</p></details>
+    <details class="score-details"><summary>How the health score works</summary><ul>{% for factor in health_score.factors %}<li>{{ factor }}</li>{% endfor %}</ul><p class="disclaimer">Based on stored demo figures, not a credit score.</p></details>
   </article>
 </section>
 {% else %}
@@ -57,12 +57,12 @@
 <section class="section-block feature-section">
   <div class="section-heading"><div><p class="eyebrow">EXPLORE SEEDCAST</p><h2>Everything you need to learn and plan</h2></div><span class="period-tag">6 tools</span></div>
   <div class="feature-grid">
-    <a class="feature-tile" href="{% url 'planning:transactions' %}"><span class="feature-icon">◫</span><h3>Spending Insights</h3><p>Understand transactions, categories and recurring expenses.</p><span class="feature-arrow">Explore ↗</span></a>
+    <a class="feature-tile" href="{% url 'planning:transactions' %}"><span class="feature-icon">◫</span><h3>Smart Transaction Tracking</h3><p>Understand transactions, categories and recurring expenses.</p><span class="feature-arrow">Explore ↗</span></a>
     <a class="feature-tile" href="{% url 'guide:home' %}"><span class="feature-icon purple">✧</span><h3>AI Financial Coach</h3><p>Get grounded explanations of your saved demo numbers.</p><span class="feature-arrow">Ask a question ↗</span></a>
-    <a class="feature-tile" href="{% url 'money:budget_create' %}"><span class="feature-icon blue">◈</span><h3>Adaptive Seed Split</h3><p>Understand emergency savings, debt and paper allocation.</p><span class="feature-arrow">See your split ↗</span></a>
+    <a class="feature-tile" href="{% if latest_budget %}#seed-split-heading{% else %}{% url 'money:budget_create' %}{% endif %}"><span class="feature-icon blue">◈</span><h3>Adaptive Seed Split</h3><p>Understand emergency savings, debt and paper allocation.</p><span class="feature-arrow">{% if latest_budget %}Review Seed Split ↗{% else %}Add snapshot to calculate Seed Split{% endif %}</span></a>
     <a class="feature-tile" href="{% url 'planning:scenarios' %}"><span class="feature-icon amber">↺</span><h3>Financial Time Machine</h3><p>Experiment with possible financial outcomes and trade-offs.</p><span class="feature-arrow">Test scenarios ↗</span></a>
-    <a class="feature-tile" href="{% url 'markets:explorer' %}"><span class="feature-icon cyan">⌁</span><h3>Investment Explorer</h3><p>Discover ETFs, dated forecasts and paper portfolios.</p><span class="feature-arrow">Explore markets ↗</span></a>
-    <a class="feature-tile" href="{% url 'goals:list' %}"><span class="feature-icon coral">◎</span><h3>Goals & Education</h3><p>Set hypothetical savings goals and understand your progress.</p><span class="feature-arrow">Plan a goal ↗</span></a>
+    <a class="feature-tile" href="{% url 'markets:explorer' %}"><span class="feature-icon cyan">⌁</span><h3>ETF &amp; Investment Explorer</h3><p>Discover ETFs, dated forecasts and paper portfolios.</p><span class="feature-arrow">Explore markets ↗</span></a>
+    <a class="feature-tile" href="{% url 'goals:list' %}"><span class="feature-icon coral">◎</span><h3>Personalized Financial Education</h3><p>Set hypothetical savings goals and understand your progress.</p><span class="feature-arrow">Plan a goal ↗</span></a>
   </div>
 </section>
 <p class="disclaimer">Educational simulations only. Not investment advice. Use fictional data; this demo is not approved for real financial records.</p>
