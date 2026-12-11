@@ -58,3 +58,17 @@ class PrivacyAndExportTests(TestCase):
         self.assertFalse(Transaction.objects.filter(pk=self.row.pk).exists())
         self.assertTrue(Transaction.objects.filter(pk=synced.pk).exists())
         self.assertTrue(SyncedTransaction.objects.filter(pk=mapping.pk).exists())
+
+    def test_visual_percentages_are_grounded_in_user_transactions(self):
+        from .services import transaction_summary
+        rows = [
+            Transaction(user=self.user, date=date(2026, 10, 1), description="Food",
+                        amount=Decimal("-25.00"), category="Groceries"),
+            Transaction(user=self.user, date=date(2026, 10, 2), description="Coffee",
+                        amount=Decimal("-75.00"), category="Dining"),
+        ]
+        summary = transaction_summary(rows)
+        shares = {entry["name"]: entry["percent"] for entry in summary["category_shares"]}
+        self.assertEqual(shares["Groceries"], Decimal("25.0"))
+        self.assertEqual(shares["Dining"], Decimal("75.0"))
+        self.assertEqual(sum(shares.values()), Decimal("100.0"))
