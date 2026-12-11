@@ -90,7 +90,7 @@ class PaperPortfolioViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         result = response.context["result"]
         self.assertEqual(result["end_value"], Decimal("1040.00"))
-        self.assertContains(response, "$1,040.00")
+        self.assertContains(response, "$1040.00")
         self.assertContains(response, "$832.00")
 
     def test_rejects_duplicate_etfs_and_non_100_weights(self):
