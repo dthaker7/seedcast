@@ -13,3 +13,30 @@ class Transaction(models.Model):
     class Meta:
         ordering = ["-date", "-id"]
         indexes = [models.Index(fields=["user", "-date"], name="tx_user_date_idx")]
+
+
+class SandboxBankConnection(models.Model):
+    """Sandbox-only bank link. Access tokens are encrypted by Fernet."""
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                                related_name="sandbox_bank_connection")
+    item_id = models.CharField(max_length=160, unique=True)
+    encrypted_access_token = models.TextField()
+    cursor = models.TextField(blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return "Sandbox bank connection (demo)"
+
+
+class SyncedTransaction(models.Model):
+    connection = models.ForeignKey(SandboxBankConnection, on_delete=models.CASCADE,
+                                   related_name="synced_transactions")
+    transaction = models.OneToOneField(Transaction, on_delete=models.CASCADE,
+                                       related_name="sandbox_source")
+    provider_id = models.CharField(max_length=100)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["connection", "provider_id"],
+                                    name="unique_sandbox_provider_transaction")
+        ]
