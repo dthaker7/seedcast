@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load market_format %}
+{% load market_format glossary_tags %}
 {% block title %}{{ asset.ticker }} | Seedcast{% endblock %}
 {% block content %}
 <div class="page-heading">
@@ -76,8 +76,8 @@
 
 {% if forecast and forecast.is_computed %}
   <section class="card-grid">
-    <article class="card highlight"><h2>Expected return ({{ forecast.horizon_trading_days }} trading days)</h2><p class="metric">{{ forecast.expected_return|pct }}</p></article>
-    <article class="card"><h2>Likely range (P10 to P90)</h2><p class="metric">{{ forecast.p10_return|pct }} to {{ forecast.p90_return|pct }}</p></article>
+    <article class="card highlight"><h2>{% define "expected return" %} ({{ forecast.horizon_trading_days }} trading days)</h2><p class="metric">{{ forecast.expected_return|pct }}</p></article>
+    <article class="card"><h2>{% define "p10" "P10–P90 range" %}</h2><p class="metric">{{ forecast.p10_return|pct }} to {{ forecast.p90_return|pct }}</p></article>
     <article class="card"><h2>Chance of a gain</h2><p class="metric">{{ forecast.probability_positive|pct:0 }}</p></article>
   </section>
   <p class="helptext">As of {{ forecast.as_of_date }} · model {{ forecast.model_version|default:"unknown" }}{% if forecast.is_stale %} · <span class="status-chip stale">Stale historical demonstration</span>{% endif %}</p>
