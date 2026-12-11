@@ -3,6 +3,7 @@ from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.template import Context, Template
+from django.contrib.sessions.backends.db import SessionStore
 
 from guide.glossary import TERMS, find_term
 from guide.service import answer_question
@@ -71,7 +72,7 @@ class CoachEducationTests(TestCase):
         self.assertContains(response, "Browse financial glossary")
 
     def test_coach_definitions_and_followup_are_local(self):
-        session = {}
+        session = SessionStore()
         answer, history = answer_in_conversation(self.user, session, "What is diversification?")
         self.assertIn("Spreading investments", answer.text)
         self.assertEqual(history[-1]["provider_status"], "local")
