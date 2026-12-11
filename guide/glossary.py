@@ -64,7 +64,7 @@ def find_term(question):
         pattern = r"(?<!\w)" + re.escape(key) + r"(?!\w)"
         if re.search(pattern, query):
             # Don't answer a personal request as a generic definition.
-            if re.search(r"\b(my|mine|our|should i|for me)\b", query):
+            if re.search(r"\b(my|mine|our|should i|for me|saved|latest|recorded|aapl|apple)\b", query):
                 return None
             return ALIASES.get(key, key)
     return None
